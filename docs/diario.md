@@ -110,3 +110,47 @@ databricks volumes create workspace edu_ba_bronze landing MANAGED --profile lake
 
 ### Erros encontrados e soluções
 - Nenhum erro de download, SSL ou coleta de API ocorreu após a aplicação de `truststore.inject_into_ssl()` e controle de cadência (`0,75s`) no SICONFI.
+
+---
+
+## Fase 2 — Bronze
+
+**Data:** 27/12/2026 (23:06–23:18 BRT / 28/12/2026 02:06–02:18 UTC)
+
+### Decisões técnicas e inspeção real das fontes
+- **Helper de sessão Spark (`src/common/spark_session.py`):** criado `get_spark()` compatível tanto com execução local via Databricks Connect (Serverless) quanto com execução futura em Databricks Jobs (Fase 6).
+- **Leitura nativa de Excel no Databricks Serverless:** utilizado `spark.read.format("excel").option("headerRows", 0).option("inferSchema", "false")`, sem necessidade de bibliotecas externas no cluster. O cabeçalho técnico de cada planilha do INEP é localizado dinamicamente nas primeiras 25 linhas procurando marcadores obrigatórios (`SG_UF`, `CO_MUNICIPIO` e `VL_OBSERVADO_2025` / `CO_ENTIDADE` / `ID_ESCOLA`), preservando todos os valores brutos como texto (incluindo `-`, `--` e linhas de rodapé).
+- **Descobertas nas planilhas reais:**
+  - Ideb 2025 (Anos Iniciais, Anos Finais e Ensino Médio): cabeçalho técnico na **linha 10**, 8 linhas de rodapé de notas metodológicas no fim e 1 linha final totalmente vazia (descartada automaticamente pelo leitor Excel). Colunas-chave reais para 2025: `VL_APROVACAO_2025_SI_4`, `VL_INDICADOR_REND_2025`, `VL_NOTA_MATEMATICA_2025`, `VL_NOTA_PORTUGUES_2025`, `VL_NOTA_MEDIA_2025`, `VL_OBSERVADO_2025`.
+  - Taxas de Rendimento 2025 (`tx_rend_escolas_2025.xlsx`): cabeçalho técnico na **linha 9** (`NU_ANO_CENSO`, ..., `CO_ENTIDADE`, ..., `1_CAT_FUN_AI`, `1_CAT_FUN_AF`, `1_CAT_MED`, etc.) e 1 linha de rodapé (`Fonte: INEP/Censo Escolar da Educação Básica.`).
+  - INSE 2023 (`INSE_2023_escolas.xlsx`): cabeçalho na **linha 1** (`ID_ESCOLA`, `MEDIA_INSE`, `INSE_CLASSIFICACAO`, `QTD_ALUNOS_INSE`, `PC_NIVEL_1..8`), sem rodapé.
+- **JSONs das APIs:**
+  - `ibge_municipios_ba`: gravado com `delta.columnMapping.mode = 'name'` para preservar os campos originais com hífen (`regiao-imediata`, `regiao-intermediaria`).
+  - `ibge_renda_per_capita_ba` e `ibge_esgotamento_sanitario_ba`: array `resultados` explodido em 1 linha por município (417 linhas), preservando `res_json` e `notas_json` brutos para parsing seguro na Silver.
+- **Metadados de rastreabilidade:** todas as 12 tabelas Bronze receberam `_arquivo_origem` e `_data_carga_utc`.
+
+### Reconciliação de contagens (arquivo original vs tabela Delta Bronze)
+| Tabela (`workspace.edu_ba_bronze.*`) | Origem (linhas após cabeçalho) | Linhas na Bronze | Colunas | Situação |
+|---|---:|---:|---:|---|
+| `ideb_anos_iniciais_2025` | 66.153 (+1 vazia final) | 66.153 | 137 | Conferido |
+| `ideb_anos_finais_2025` | 48.020 (+1 vazia final) | 48.020 | 126 | Conferido |
+| `ideb_ensino_medio_2025` | 22.184 (+1 vazia final) | 22.184 | 60 | Conferido |
+| `tx_rend_escolas_2025` | 126.686 | 126.686 | 65 | Conferido |
+| `inse_2023_escolas` | 69.756 | 69.756 | 24 | Conferido |
+| `censo_escola_2025` | 214.192 | 214.192 | 292 | Conferido |
+| `censo_matricula_2025` | 178.766 | 178.766 | 265 | Conferido |
+| `ibge_municipios_ba` | 417 | 417 | 6 | Conferido |
+| `ibge_renda_per_capita_ba` | 417 | 417 | 6 | Conferido |
+| `ibge_esgotamento_sanitario_ba` | 417 | 417 | 6 | Conferido |
+| `ibge_sidra_urbano_rural_2022_ba` | 1.252 | 1.252 | 15 | Conferido |
+| `siconfi_dca_anexo_ie_2024_ba` | 61.932 | 61.932 | 14 | Conferido |
+
+### Comandos executados
+```powershell
+git push origin main
+.\.venv\Scripts\python.exe -u src\bronze\carregar_bronze.py
+```
+
+### Erros encontrados e soluções
+1. **Sintaxe de `dataAddress` no leitor nativo Excel do Databricks:** testes iniciais com `'IDEB_Escolas (ENSINO MÉDIO)'!A10` falharam (`EXCEL_DATA_ADDRESS_SHEET_NOT_FOUND`), e intervalos com linha final fixa (`A10:BF25000`) geravam linhas vazias extras até o limite do range.
+   - **Solução:** leitura sem `dataAddress` fixo usando `headerRows=0` + localização dinâmica da linha de cabeçalho técnico em PySpark (`src/bronze/carregar_bronze.py`), eliminando linhas fantasmas e mantendo resiliência caso o INEP altere o número de linhas de título.

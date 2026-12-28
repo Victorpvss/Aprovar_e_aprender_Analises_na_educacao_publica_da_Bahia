@@ -28,6 +28,9 @@ variables:
   volume_root:
     description: Caminho raiz do Volume landing no Unity Catalog
     default: /Volumes/workspace/edu_ba_bronze/landing
+  warehouse_id:
+    description: ID do SQL Warehouse Serverless para o Dashboard AI/BI
+    default: d3e9036eb98a48b3
 
 targets:
   dev:

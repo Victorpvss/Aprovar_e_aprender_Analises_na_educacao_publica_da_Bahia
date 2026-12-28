@@ -1,0 +1,653 @@
+{
+  "datasets": [
+    {
+      "name": "ds_escolas_2025",
+      "displayName": "Escolas Publicas BA 2025 (Gold)",
+      "queryLines": [
+        "SELECT ",
+        "  f.id_escola, ",
+        "  e.no_escola, ",
+        "  f.etapa, ",
+        "  CASE f.etapa ",
+        "    WHEN 'anos_iniciais' THEN '1. Anos Iniciais (1o-5o)' ",
+        "    WHEN 'anos_finais' THEN '2. Anos Finais (6o-9o)' ",
+        "    WHEN 'ensino_medio' THEN '3. Ensino Medio' ",
+        "  END AS etapa_label, ",
+        "  f.rede, ",
+        "  COALESCE(e.localizacao, 'Nao informada') AS localizacao, ",
+        "  REPLACE(m.regiao_intermediaria, '¿', '-') AS regiao_intermediaria, ",
+        "  REPLACE(m.regiao_imediata, '¿', '-') AS regiao_imediata, ",
+        "  m.nome_municipio, ",
+        "  f.taxa_aprovacao, ",
+        "  f.nota_saeb, ",
+        "  f.ideb, ",
+        "  e.media_inse, ",
+        "  COALESCE(e.inse_classificacao, 'Sem INSE 2023') AS inse_classificacao, ",
+        "  CASE e.in_agua_e_esgoto_adequado ",
+        "    WHEN 1 THEN 'Agua Potavel + Esgoto Adequado' ",
+        "    WHEN 0 THEN 'Deficit de Agua ou Esgoto Escolar' ",
+        "    ELSE 'Nao informado' ",
+        "  END AS condicao_saneamento_escolar, ",
+        "  r.nota_saeb_esperada, ",
+        "  r.residuo_saeb ",
+        "FROM workspace.edu_ba_gold.fato_desempenho f ",
+        "INNER JOIN workspace.edu_ba_gold.dim_escola e ON f.id_escola = e.id_escola ",
+        "INNER JOIN workspace.edu_ba_gold.dim_municipio m ON f.cod_municipio = m.cod_municipio ",
+        "LEFT JOIN workspace.edu_ba_gold.analise_residuos_escolas_2025 r ",
+        "  ON f.id_escola = r.id_escola AND f.etapa = r.etapa ",
+        "WHERE f.ano = 2025 AND f.ideb IS NOT NULL"
+      ]
+    },
+    {
+      "name": "ds_serie_historica",
+      "displayName": "Serie Historica Ideb e Saeb BA (2005-2025)",
+      "queryLines": [
+        "SELECT ",
+        "  f.ano, ",
+        "  CASE f.etapa ",
+        "    WHEN 'anos_iniciais' THEN '1. Anos Iniciais (1o-5o)' ",
+        "    WHEN 'anos_finais' THEN '2. Anos Finais (6o-9o)' ",
+        "    WHEN 'ensino_medio' THEN '3. Ensino Medio' ",
+        "  END AS etapa_label, ",
+        "  f.rede, ",
+        "  REPLACE(m.regiao_intermediaria, '¿', '-') AS regiao_intermediaria, ",
+        "  REPLACE(m.regiao_imediata, '¿', '-') AS regiao_imediata, ",
+        "  m.nome_municipio, ",
+        "  f.ideb, ",
+        "  f.nota_saeb, ",
+        "  f.taxa_aprovacao ",
+        "FROM workspace.edu_ba_gold.fato_desempenho f ",
+        "INNER JOIN workspace.edu_ba_gold.dim_municipio m ON f.cod_municipio = m.cod_municipio ",
+        "WHERE f.ideb IS NOT NULL"
+      ]
+    },
+    {
+      "name": "ds_rede_municipal",
+      "displayName": "Rede Municipal BA: Investimento x Saeb (AI e AF)",
+      "queryLines": [
+        "SELECT ",
+        "  m.cod_municipio, ",
+        "  m.nome_municipio, ",
+        "  REPLACE(m.regiao_intermediaria, '¿', '-') AS regiao_intermediaria, ",
+        "  REPLACE(m.regiao_imediata, '¿', '-') AS regiao_imediata, ",
+        "  CASE f.etapa ",
+        "    WHEN 'anos_iniciais' THEN '1. Anos Iniciais (1o-5o)' ",
+        "    WHEN 'anos_finais' THEN '2. Anos Finais (6o-9o)' ",
+        "  END AS etapa_label, ",
+        "  'Municipal' AS rede, ",
+        "  m.perfil_urbano_rural, ",
+        "  m.renda_per_capita_2022, ",
+        "  m.esgotamento_adequado_pct_2022, ",
+        "  m.pct_pop_urbana_2022, ",
+        "  ROUND(m.investimento_por_aluno_municipal, 2) AS investimento_por_aluno_municipal, ",
+        "  COUNT(DISTINCT f.id_escola) AS n_escolas_municipais, ",
+        "  ROUND(AVG(f.nota_saeb), 3) AS media_saeb_municipal, ",
+        "  ROUND(AVG(f.ideb), 3) AS media_ideb_municipal ",
+        "FROM workspace.edu_ba_gold.fato_desempenho f ",
+        "INNER JOIN workspace.edu_ba_gold.dim_municipio m ON f.cod_municipio = m.cod_municipio ",
+        "WHERE f.ano = 2025 ",
+        "  AND f.rede = 'Municipal' ",
+        "  AND f.etapa IN ('anos_iniciais', 'anos_finais') ",
+        "  AND f.nota_saeb IS NOT NULL ",
+        "  AND m.investimento_por_aluno_municipal IS NOT NULL ",
+        "  AND m.investimento_por_aluno_municipal <= 25000 ",
+        "GROUP BY ",
+        "  m.cod_municipio, m.nome_municipio, m.regiao_intermediaria, m.regiao_imediata, ",
+        "  f.etapa, m.perfil_urbano_rural, m.renda_per_capita_2022, ",
+        "  m.esgotamento_adequado_pct_2022, m.pct_pop_urbana_2022, m.investimento_por_aluno_municipal"
+      ]
+    },
+    {
+      "name": "ds_destaques_positivos",
+      "displayName": "Escolas Acima do Esperado (Residuo Positivo)",
+      "queryLines": [
+        "SELECT ",
+        "  r.id_escola, ",
+        "  r.no_escola, ",
+        "  r.nome_municipio, ",
+        "  REPLACE(r.regiao_intermediaria, '¿', '-') AS regiao_intermediaria, ",
+        "  REPLACE(m.regiao_imediata, '¿', '-') AS regiao_imediata, ",
+        "  CASE r.etapa ",
+        "    WHEN 'anos_iniciais' THEN '1. Anos Iniciais (1o-5o)' ",
+        "    WHEN 'anos_finais' THEN '2. Anos Finais (6o-9o)' ",
+        "    WHEN 'ensino_medio' THEN '3. Ensino Medio' ",
+        "  END AS etapa_label, ",
+        "  r.rede, ",
+        "  r.localizacao, ",
+        "  ROUND(r.media_inse, 2) AS media_inse, ",
+        "  ROUND(r.nota_saeb, 2) AS nota_saeb, ",
+        "  ROUND(r.nota_saeb_esperada, 2) AS nota_saeb_esperada, ",
+        "  ROUND(r.residuo_saeb, 2) AS residuo_saeb, ",
+        "  ROUND(r.ideb, 2) AS ideb ",
+        "FROM workspace.edu_ba_gold.analise_residuos_escolas_2025 r ",
+        "INNER JOIN workspace.edu_ba_gold.dim_municipio m ON r.cod_municipio = m.cod_municipio ",
+        "INNER JOIN workspace.edu_ba_gold.dim_escola e ON r.id_escola = e.id_escola ",
+        "WHERE r.residuo_saeb > 0 AND COALESCE(e.qtd_alunos_inse, 0) >= 20 ",
+        "ORDER BY r.residuo_saeb DESC"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "panorama_2025",
+      "displayName": "Panorama e Aprendizagem (2025)",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo_panorama",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Aprovar é aprender? Análises na Educação Pública da Bahia (2025)",
+                "Dados da camada Gold (`workspace.edu_ba_gold`) — Rede Pública da Bahia. Defasagem das fontes: IBGE Censo (2022), INSE (2023), SICONFI (2024) e Ideb/Saeb/Censo Escolar (2025). Use os filtros globais para analisar **cada etapa separadamente**."
+              ]
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 12, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "kpi_escolas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "n_escolas", "expression": "COUNT(`id_escola`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": { "fieldName": "n_escolas", "displayName": "Registros Escola-Etapa (Ideb 2025)" }
+              },
+              "frame": { "showTitle": true, "title": "Escolas Avaliadas (Ideb 2025)" }
+            }
+          },
+          "position": { "x": 0, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi_saeb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "media_saeb", "expression": "AVG(`nota_saeb`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "media_saeb",
+                  "displayName": "Nota Média Saeb 2025",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 2 } }
+                }
+              },
+              "frame": { "showTitle": true, "title": "Nota Média Saeb 2025 (0–10)" }
+            }
+          },
+          "position": { "x": 3, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi_ideb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "media_ideb", "expression": "AVG(`ideb`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "media_ideb",
+                  "displayName": "Ideb Médio 2025",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 2 } }
+                }
+              },
+              "frame": { "showTitle": true, "title": "Ideb Médio 2025 (0–10)" }
+            }
+          },
+          "position": { "x": 6, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi_aprovacao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "media_aprov", "expression": "AVG(`taxa_aprovacao`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "media_aprov",
+                  "displayName": "Taxa Média de Aprovação (%)",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 1 } }
+                }
+              },
+              "frame": { "showTitle": true, "title": "Aprovação Média 2025 (%)" }
+            }
+          },
+          "position": { "x": 9, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "bar_saeb_regiao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "regiao_intermediaria", "expression": "`regiao_intermediaria`" },
+                    { "name": "media_saeb", "expression": "AVG(`nota_saeb`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "media_saeb", "scale": { "type": "quantitative" }, "displayName": "Nota Média Saeb 2025" },
+                "y": { "fieldName": "regiao_intermediaria", "scale": { "type": "categorical", "sort": { "by": "x-reversed" } }, "displayName": "Região Intermediária" }
+              },
+              "frame": { "showTitle": true, "title": "Nota Média Saeb 2025 por Região Intermediária (10 Macro-Regiões)" }
+            }
+          },
+          "position": { "x": 0, "y": 5, "width": 6, "height": 7 }
+        },
+        {
+          "widget": {
+            "name": "scatter_aprov_saeb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "taxa_aprovacao", "expression": "`taxa_aprovacao`" },
+                    { "name": "nota_saeb", "expression": "`nota_saeb`" },
+                    { "name": "etapa_label", "expression": "`etapa_label`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": { "fieldName": "taxa_aprovacao", "scale": { "type": "quantitative" }, "displayName": "Taxa de Aprovação 2025 (%)" },
+                "y": { "fieldName": "nota_saeb", "scale": { "type": "quantitative" }, "displayName": "Nota Saeb 2025" },
+                "color": { "fieldName": "etapa_label", "scale": { "type": "categorical" }, "displayName": "Etapa" }
+              },
+              "frame": { "showTitle": true, "title": "Aprovar é aprender? Taxa de Aprovação × Nota Saeb 2025" }
+            }
+          },
+          "position": { "x": 6, "y": 5, "width": 6, "height": 7 }
+        },
+        {
+          "widget": {
+            "name": "bar_saeb_inse",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "inse_classificacao", "expression": "`inse_classificacao`" },
+                    { "name": "media_saeb", "expression": "AVG(`nota_saeb`)" },
+                    { "name": "etapa_label", "expression": "`etapa_label`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "inse_classificacao", "scale": { "type": "categorical" }, "displayName": "Classificação INSE 2023" },
+                "y": { "fieldName": "media_saeb", "scale": { "type": "quantitative" }, "displayName": "Nota Média Saeb 2025" },
+                "color": { "fieldName": "etapa_label", "scale": { "type": "categorical" }, "displayName": "Etapa" }
+              },
+              "frame": { "showTitle": true, "title": "Nota Média Saeb 2025 por Faixa de INSE 2023 e Etapa" }
+            }
+          },
+          "position": { "x": 0, "y": 12, "width": 6, "height": 7 }
+        },
+        {
+          "widget": {
+            "name": "line_evolucao_saeb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_serie_historica",
+                  "fields": [
+                    { "name": "ano", "expression": "`ano`" },
+                    { "name": "media_saeb", "expression": "AVG(`nota_saeb`)" },
+                    { "name": "etapa_label", "expression": "`etapa_label`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": { "fieldName": "ano", "scale": { "type": "categorical" }, "displayName": "Ano" },
+                "y": { "fieldName": "media_saeb", "scale": { "type": "quantitative" }, "displayName": "Nota Média Saeb" },
+                "color": { "fieldName": "etapa_label", "scale": { "type": "categorical" }, "displayName": "Etapa" }
+              },
+              "frame": { "showTitle": true, "title": "Evolução Histórica da Nota Saeb na Rede Pública da Bahia (2005–2025)" }
+            }
+          },
+          "position": { "x": 6, "y": 12, "width": 6, "height": 7 }
+        }
+      ]
+    },
+    {
+      "name": "territorio_destaques",
+      "displayName": "Rede Municipal, Saneamento e Destaques",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo_p2",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Rede Municipal (SICONFI 2024), Saneamento Escolar e Escolas Acima do Esperado",
+                "Investimento/aluno municipal (SICONFI 2024 / matrículas municipais) cruzado **exclusivamente** com escolas municipais de Anos Iniciais e Finais (competência federativa). Associações não implicam causalidade; nenhuma lista de 'piores escolas' é exibida."
+              ]
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 12, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "scatter_investimento_municipal",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_rede_municipal",
+                  "fields": [
+                    { "name": "investimento_por_aluno_municipal", "expression": "`investimento_por_aluno_municipal`" },
+                    { "name": "media_saeb_municipal", "expression": "`media_saeb_municipal`" },
+                    { "name": "perfil_urbano_rural", "expression": "`perfil_urbano_rural`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": { "fieldName": "investimento_por_aluno_municipal", "scale": { "type": "quantitative" }, "displayName": "Investimento Municipal/Aluno (R$/ano - 2024)" },
+                "y": { "fieldName": "media_saeb_municipal", "scale": { "type": "quantitative" }, "displayName": "Saeb Médio Municipal 2025" },
+                "color": { "fieldName": "perfil_urbano_rural", "scale": { "type": "categorical" }, "displayName": "Perfil Urbano/Rural" }
+              },
+              "frame": { "showTitle": true, "title": "Rede Municipal (AI e AF): Investimento/Aluno (2024) × Saeb 2025 por Perfil" }
+            }
+          },
+          "position": { "x": 0, "y": 2, "width": 6, "height": 7 }
+        },
+        {
+          "widget": {
+            "name": "bar_saneamento_loc",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolas_2025",
+                  "fields": [
+                    { "name": "condicao_saneamento_escolar", "expression": "`condicao_saneamento_escolar`" },
+                    { "name": "media_saeb", "expression": "AVG(`nota_saeb`)" },
+                    { "name": "localizacao", "expression": "`localizacao`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": { "fieldName": "condicao_saneamento_escolar", "scale": { "type": "categorical" }, "displayName": "Saneamento do Prédio Escolar (Censo 2025)" },
+                "y": { "fieldName": "media_saeb", "scale": { "type": "quantitative" }, "displayName": "Nota Média Saeb 2025" },
+                "color": { "fieldName": "localizacao", "scale": { "type": "categorical" }, "displayName": "Localização" }
+              },
+              "frame": { "showTitle": true, "title": "Nota Média Saeb 2025 por Água/Esgoto Escolar e Localização" }
+            }
+          },
+          "position": { "x": 6, "y": 2, "width": 6, "height": 7 }
+        },
+        {
+          "widget": {
+            "name": "tabela_destaques",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_destaques_positivos",
+                  "fields": [
+                    { "name": "no_escola", "expression": "`no_escola`" },
+                    { "name": "nome_municipio", "expression": "`nome_municipio`" },
+                    { "name": "regiao_intermediaria", "expression": "`regiao_intermediaria`" },
+                    { "name": "etapa_label", "expression": "`etapa_label`" },
+                    { "name": "rede", "expression": "`rede`" },
+                    { "name": "localizacao", "expression": "`localizacao`" },
+                    { "name": "media_inse", "expression": "`media_inse`" },
+                    { "name": "nota_saeb", "expression": "`nota_saeb`" },
+                    { "name": "nota_saeb_esperada", "expression": "`nota_saeb_esperada`" },
+                    { "name": "residuo_saeb", "expression": "`residuo_saeb`" },
+                    { "name": "ideb", "expression": "`ideb`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  { "fieldName": "no_escola", "displayName": "Escola" },
+                  { "fieldName": "nome_municipio", "displayName": "Município" },
+                  { "fieldName": "regiao_intermediaria", "displayName": "Região Intermediária" },
+                  { "fieldName": "etapa_label", "displayName": "Etapa" },
+                  { "fieldName": "rede", "displayName": "Rede" },
+                  { "fieldName": "localizacao", "displayName": "Localização" },
+                  { "fieldName": "media_inse", "displayName": "INSE 2023" },
+                  { "fieldName": "nota_saeb", "displayName": "Saeb Obs." },
+                  { "fieldName": "nota_saeb_esperada", "displayName": "Saeb Esp." },
+                  { "fieldName": "residuo_saeb", "displayName": "Resíduo (+)" },
+                  { "fieldName": "ideb", "displayName": "Ideb 2025" }
+                ]
+              },
+              "frame": { "showTitle": true, "title": "Escolas Acima do Esperado para seu Contexto (Resíduo Positivo, ≥20 alunos INSE)" }
+            }
+          },
+          "position": { "x": 0, "y": 9, "width": 12, "height": 9 }
+        }
+      ]
+    },
+    {
+      "name": "filtros_globais",
+      "displayName": "Filtros Globais",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "filtro_etapa",
+            "queries": [
+              { "name": "q_esc", "query": { "datasetName": "ds_escolas_2025", "fields": [{ "name": "etapa_label", "expression": "`etapa_label`" }], "disaggregated": false } },
+              { "name": "q_ser", "query": { "datasetName": "ds_serie_historica", "fields": [{ "name": "etapa_label", "expression": "`etapa_label`" }], "disaggregated": false } },
+              { "name": "q_mun", "query": { "datasetName": "ds_rede_municipal", "fields": [{ "name": "etapa_label", "expression": "`etapa_label`" }], "disaggregated": false } },
+              { "name": "q_dst", "query": { "datasetName": "ds_destaques_positivos", "fields": [{ "name": "etapa_label", "expression": "`etapa_label`" }], "disaggregated": false } }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": { "title": "Etapa", "showTitle": true },
+              "encodings": {
+                "fields": [
+                  { "fieldName": "etapa_label", "queryName": "q_esc", "displayName": "Etapa" },
+                  { "fieldName": "etapa_label", "queryName": "q_ser", "displayName": "Etapa" },
+                  { "fieldName": "etapa_label", "queryName": "q_mun", "displayName": "Etapa" },
+                  { "fieldName": "etapa_label", "queryName": "q_dst", "displayName": "Etapa" }
+                ]
+              }
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 2, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filtro_regiao_inter",
+            "queries": [
+              { "name": "q_esc", "query": { "datasetName": "ds_escolas_2025", "fields": [{ "name": "regiao_intermediaria", "expression": "`regiao_intermediaria`" }], "disaggregated": false } },
+              { "name": "q_ser", "query": { "datasetName": "ds_serie_historica", "fields": [{ "name": "regiao_intermediaria", "expression": "`regiao_intermediaria`" }], "disaggregated": false } },
+              { "name": "q_mun", "query": { "datasetName": "ds_rede_municipal", "fields": [{ "name": "regiao_intermediaria", "expression": "`regiao_intermediaria`" }], "disaggregated": false } },
+              { "name": "q_dst", "query": { "datasetName": "ds_destaques_positivos", "fields": [{ "name": "regiao_intermediaria", "expression": "`regiao_intermediaria`" }], "disaggregated": false } }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": { "title": "Região Intermediária", "showTitle": true },
+              "encodings": {
+                "fields": [
+                  { "fieldName": "regiao_intermediaria", "queryName": "q_esc", "displayName": "Região Intermediária" },
+                  { "fieldName": "regiao_intermediaria", "queryName": "q_ser", "displayName": "Região Intermediária" },
+                  { "fieldName": "regiao_intermediaria", "queryName": "q_mun", "displayName": "Região Intermediária" },
+                  { "fieldName": "regiao_intermediaria", "queryName": "q_dst", "displayName": "Região Intermediária" }
+                ]
+              }
+            }
+          },
+          "position": { "x": 2, "y": 0, "width": 2, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filtro_regiao_imediata",
+            "queries": [
+              { "name": "q_esc", "query": { "datasetName": "ds_escolas_2025", "fields": [{ "name": "regiao_imediata", "expression": "`regiao_imediata`" }], "disaggregated": false } },
+              { "name": "q_ser", "query": { "datasetName": "ds_serie_historica", "fields": [{ "name": "regiao_imediata", "expression": "`regiao_imediata`" }], "disaggregated": false } },
+              { "name": "q_mun", "query": { "datasetName": "ds_rede_municipal", "fields": [{ "name": "regiao_imediata", "expression": "`regiao_imediata`" }], "disaggregated": false } },
+              { "name": "q_dst", "query": { "datasetName": "ds_destaques_positivos", "fields": [{ "name": "regiao_imediata", "expression": "`regiao_imediata`" }], "disaggregated": false } }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": { "title": "Região Imediata", "showTitle": true },
+              "encodings": {
+                "fields": [
+                  { "fieldName": "regiao_imediata", "queryName": "q_esc", "displayName": "Região Imediata" },
+                  { "fieldName": "regiao_imediata", "queryName": "q_ser", "displayName": "Região Imediata" },
+                  { "fieldName": "regiao_imediata", "queryName": "q_mun", "displayName": "Região Imediata" },
+                  { "fieldName": "regiao_imediata", "queryName": "q_dst", "displayName": "Região Imediata" }
+                ]
+              }
+            }
+          },
+          "position": { "x": 4, "y": 0, "width": 2, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filtro_municipio",
+            "queries": [
+              { "name": "q_esc", "query": { "datasetName": "ds_escolas_2025", "fields": [{ "name": "nome_municipio", "expression": "`nome_municipio`" }], "disaggregated": false } },
+              { "name": "q_ser", "query": { "datasetName": "ds_serie_historica", "fields": [{ "name": "nome_municipio", "expression": "`nome_municipio`" }], "disaggregated": false } },
+              { "name": "q_mun", "query": { "datasetName": "ds_rede_municipal", "fields": [{ "name": "nome_municipio", "expression": "`nome_municipio`" }], "disaggregated": false } },
+              { "name": "q_dst", "query": { "datasetName": "ds_destaques_positivos", "fields": [{ "name": "nome_municipio", "expression": "`nome_municipio`" }], "disaggregated": false } }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": { "title": "Município", "showTitle": true },
+              "encodings": {
+                "fields": [
+                  { "fieldName": "nome_municipio", "queryName": "q_esc", "displayName": "Município" },
+                  { "fieldName": "nome_municipio", "queryName": "q_ser", "displayName": "Município" },
+                  { "fieldName": "nome_municipio", "queryName": "q_mun", "displayName": "Município" },
+                  { "fieldName": "nome_municipio", "queryName": "q_dst", "displayName": "Município" }
+                ]
+              }
+            }
+          },
+          "position": { "x": 6, "y": 0, "width": 3, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filtro_rede",
+            "queries": [
+              { "name": "q_esc", "query": { "datasetName": "ds_escolas_2025", "fields": [{ "name": "rede", "expression": "`rede`" }], "disaggregated": false } },
+              { "name": "q_ser", "query": { "datasetName": "ds_serie_historica", "fields": [{ "name": "rede", "expression": "`rede`" }], "disaggregated": false } },
+              { "name": "q_mun", "query": { "datasetName": "ds_rede_municipal", "fields": [{ "name": "rede", "expression": "`rede`" }], "disaggregated": false } },
+              { "name": "q_dst", "query": { "datasetName": "ds_destaques_positivos", "fields": [{ "name": "rede", "expression": "`rede`" }], "disaggregated": false } }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": { "title": "Rede", "showTitle": true },
+              "encodings": {
+                "fields": [
+                  { "fieldName": "rede", "queryName": "q_esc", "displayName": "Rede" },
+                  { "fieldName": "rede", "queryName": "q_ser", "displayName": "Rede" },
+                  { "fieldName": "rede", "queryName": "q_mun", "displayName": "Rede" },
+                  { "fieldName": "rede", "queryName": "q_dst", "displayName": "Rede" }
+                ]
+              }
+            }
+          },
+          "position": { "x": 9, "y": 0, "width": 3, "height": 2 }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

@@ -312,3 +312,41 @@ databricks bundle validate
 databricks bundle deploy
 databricks bundle run pipeline_educacao_bahia
 ```
+
+---
+
+## Fase 7 — Dashboard (Databricks AI/BI Lakeview no Bundle)
+
+**Data:** 28/12/2026 (00:04–00:16 BRT / 03:04–03:16 UTC)
+
+### Decisões técnicas
+- Identificado o SQL Warehouse Serverless do workspace (`d3e9036eb98a48b3` — `Serverless Starter Warehouse`, 2X-Small) e parametrizado como variável `warehouse_id` em `databricks.yml`.
+- Criado o Dashboard AI/BI (Lakeview) versionado como código em `resources/dashboard_educacao_bahia.lvdash.json` e declarado como recurso em `resources/educacao_bahia_dashboard.yml`, conectado diretamente às tabelas da camada Gold (`workspace.edu_ba_gold`).
+- **5 filtros globais (`PAGE_TYPE_GLOBAL_FILTERS`):** Etapa (`1. Anos Iniciais`, `2. Anos Finais`, `3. Ensino Médio`), Região Intermediária (10), Região Imediata (34), Município (417) e Rede (`Municipal`, `Estadual`, `Federal`).
+- **2 páginas no grid `GRID_V1` (12 colunas):**
+  - *Página 1 — Panorama e Aprendizagem (2025):* 4 KPIs (escolas avaliadas, média Saeb, média Ideb, aprovação média), barras por Região Intermediária, dispersão Aprovação × Saeb, barras por Classificação INSE 2023 e linha de evolução histórica (`2005–2025`).
+  - *Página 2 — Rede Municipal, Saneamento e Destaques:* dispersão Investimento/Aluno Municipal (SICONFI 2024) × Saeb Municipal (exclusivamente AI e AF municipais, colorido por perfil urbano/rural), barras de saneamento escolar × localização e tabela de destaques positivos acima do esperado (`residuo_saeb > 0`, sem ranking de piores).
+
+### Conferência SQL Dashboard vs Camada Gold
+Todas as 4 queries SQL embutidas no `.lvdash.json` foram executadas diretamente sobre `workspace.edu_ba_gold`:
+- `ds_escolas_2025` (6.947 linhas):
+  - Anos Iniciais: **3.503** escolas | Saeb **5,484** | Ideb **5,262** | Aprovação **95,85%** (100% idêntico à Gold).
+  - Anos Finais: **2.410** escolas | Saeb **4,613** | Ideb **4,230** | Aprovação **91,54%** (100% idêntico à Gold).
+  - Ensino Médio: **1.034** escolas | Saeb **4,020** | Ideb **3,783** | Aprovação **93,54%** (100% idêntico à Gold).
+- `ds_serie_historica`: 60.268 linhas (`2005–2025`).
+- `ds_rede_municipal`: 819 pares `(município, etapa)` exclusivamente da rede municipal (AI e AF).
+- `ds_destaques_positivos`: 2.811 escolas com resíduo positivo (`≥ 20` alunos no INSE).
+
+### Deploy no Databricks
+- `databricks bundle validate`: `Validation OK!`
+- `databricks bundle deploy`: `Created dashboards.dashboard_educacao_bahia` (Deployment Version 2).
+- **URL do Dashboard publicado:** `https://dbc-8c5d896a-07ee.cloud.databricks.com/dashboardsv3/01f2026d6d4a1a97a65d976d9c61b0cf/published?w=7474652594848891`
+
+### Comandos executados
+```powershell
+git push origin main
+databricks warehouses list --profile lakehouse
+databricks bundle validate
+databricks bundle deploy
+databricks bundle summary
+```

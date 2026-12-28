@@ -154,3 +154,48 @@ git push origin main
 ### Erros encontrados e soluções
 1. **Sintaxe de `dataAddress` no leitor nativo Excel do Databricks:** testes iniciais com `'IDEB_Escolas (ENSINO MÉDIO)'!A10` falharam (`EXCEL_DATA_ADDRESS_SHEET_NOT_FOUND`), e intervalos com linha final fixa (`A10:BF25000`) geravam linhas vazias extras até o limite do range.
    - **Solução:** leitura sem `dataAddress` fixo usando `headerRows=0` + localização dinâmica da linha de cabeçalho técnico em PySpark (`src/bronze/carregar_bronze.py`), eliminando linhas fantasmas e mantendo resiliência caso o INEP altere o número de linhas de título.
+
+---
+
+## Fase 3 — Silver e Teste 1 (`test_transformacoes.py`)
+
+**Data:** 27/12/2026 (23:23–23:30 BRT / 28/12/2026 02:23–02:30 UTC)
+
+### Decisões técnicas e perfilamento real da Bronze
+- **Escopo estrito (Bahia + Rede Pública):**
+  - Ao perfilar a Bronze, confirmamos que `ideb_ensino_medio_2025` possuía 48 escolas `Privada` na BA, `tx_rend_escolas_2025` possuía 2.236 escolas `Privada`, `censo_escola_2025` possuía 3.092 escolas `TP_DEPENDENCIA = '4'` e `censo_matricula_2025` possuía 2.669. Todas foram filtradas na Silver, mantendo exclusivamente `Federal` (`1`), `Estadual` (`2`) e `Municipal` (`3`) com `SG_UF = 'BA'`.
+- **Dicionário oficial do Censo Escolar 2025:** consultado localmente (`dicionário_dados_educação_básica.xlsx`) para mapear `TP_DEPENDENCIA` (`1=Federal`, `2=Estadual`, `3=Municipal`, `4=Privada`), `TP_LOCALIZACAO` (`1=Urbana`, `2=Rural`), `TP_SITUACAO_FUNCIONAMENTO` (`1=Em Atividade`, `2=Paralisada`, `3=Extinta`) e todas as flags `IN_*` de infraestrutura, água, esgoto, energia e lixo. Criada a flag derivada `in_esgoto_adequado_escola` (`1` se `in_esgoto_rede_publica = 1` ou `in_esgoto_fossa_septica = 1`).
+- **SICONFI 2024:** verificado que `coluna = 'Despesas Liquidadas'` possui 1 único registro por município para `conta = '12 - Educação'` (`413` municípios), além das subfunções `12.361 - Ensino Fundamental` (`404`) e `12.365 - Educação Infantil` (`396`).
+- **IBGE 6 ↔ 7 dígitos:** `ibge_renda_per_capita_ba` e `ibge_esgotamento_sanitario_ba` foram convertidos de 6 para 7 dígitos via `ibge_municipios_ba` (417/417 com 100% de preenchimento para o Censo 2022) e consolidados com o SIDRA Tabela 9923 (`pct_pop_urbana_2022 + pct_pop_rural_2022 = 100,0%` em todos os 417 municípios).
+- **Formato longo do Ideb (`ideb_escolas_ba`):** unificadas as 3 planilhas (`anos_iniciais`, `anos_finais`, `ensino_medio`) em 1 linha por `(id_escola, ano, etapa)`, totalizando **70.047 registros únicos** (0 duplicatas).
+
+### Teste 1 — Validação de Código (`tests/test_transformacoes.py`)
+- Implementadas funções puras em `src/silver/transformacoes.py` e suíte de 18 testes unitários em `tests/test_transformacoes.py` cobrindo:
+  - Marcadores ausentes (`-`, `--`, `...`, `*`, `ND`, `N/D`, `""`, espaços, `None`, `NaN`) -> `None` (nunca `0`), mantendo `"0"` real como `0.0`.
+  - Localização dinâmica do cabeçalho técnico do Ideb e descarte de linhas de rodapé sem UF válida.
+  - Padronização de `ID_ESCOLA` (8 dígitos) e conversão IBGE `7 ↔ 6` dígitos preservando zeros à esquerda.
+  - Cálculo de `investimento_por_aluno_municipal` tratando divisão por zero/nulos/negativos e somando exclusivamente matrículas da rede municipal.
+- **Resultado:** `18 passed in 0.56s` (100% verde).
+
+### Tabelas geradas em `workspace.edu_ba_silver` e reconciliação
+| Tabela Silver | Linhas | Chaves únicas | Observação |
+|---|---:|---:|---|
+| `ideb_escolas_ba` | 70.047 | 70.047 (`id_escola, ano, etapa`) | 3 etapas unificadas (2025 com Ideb: 3.503 AI, 2.410 AF, 1.034 EM) |
+| `tx_rend_escolas_2025_ba` | 10.576 | 10.576 (`id_escola`) | Descartadas 2.236 privadas na BA |
+| `censo_escola_2025_ba` | 16.512 | 16.512 (`id_escola`) | Descartadas 3.092 privadas na BA |
+| `censo_matricula_2025_ba` | 13.185 | 13.185 (`id_escola`) | Descartadas 2.669 privadas na BA |
+| `inse_2023_escolas_ba` | 6.119 | 6.119 (`id_escola`) | Todas públicas (Federal/Estadual/Municipal) |
+| `ibge_municipios_ba` | 417 | 417 (`cod_municipio`) | 10 regiões intermediárias, 34 regiões imediatas |
+| `ibge_indicadores_municipais_ba` | 417 | 417 (`cod_municipio`) | Renda 2022, esgotamento 2022/2010, % urbano/rural 2022 |
+| `siconfi_educacao_2024_ba` | 413 | 413 (`cod_municipio`) | Despesas liquidadas 2024 (R\$ 1,94M a R\$ 2,51B) |
+| `auditoria_reconciliacao` | 10 | 10 (`fonte`) | Contagens Bronze → filtros → Silver |
+
+### Comandos executados
+```powershell
+git push origin main
+.\.venv\Scripts\pytest.exe tests\test_transformacoes.py -v
+.\.venv\Scripts\python.exe -u src\silver\processar_silver.py
+```
+
+### Erros encontrados e soluções
+- Nenhum erro na execução da Silver; adicionado `pyproject.toml` com `pythonpath = ["."]` para que `pytest` localize `src/` automaticamente sem variáveis de ambiente manuais.

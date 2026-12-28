@@ -112,7 +112,7 @@ A correlação entre taxa de aprovação e nota padronizada do Saeb 2025 é **po
 ![Aprovação vs Nota no Saeb 2025](docs/imagens/02_aprovacao_vs_saeb_por_etapa.png)
 
 ### 2. Desigualdades territoriais e forte variação dentro do mesmo INSE
-* As regiões intermediárias de **Guanambi** e **Vitória da Conquista** lideram a média do Saeb nas três etapas, enquanto **Salvador** ocupa a 4ª posição nos Anos Iniciais (`5,57`) mas cai para a última nos Anos Finais (`4,42`, $n = 367$).
+* **Vitória da Conquista** fica entre as duas primeiras regiões intermediárias nas três etapas, e **Guanambi** lidera nos Anos Iniciais e no Ensino Médio (ficando em 3º nos Anos Finais, atrás de Paulo Afonso), enquanto **Salvador** ocupa a 4ª posição nos Anos Iniciais (`5,57`) mas cai para a última nos Anos Finais (`4,42`, $n = 367$).
 * Dentro do mesmo nível socioeconômico (**Nível III de INSE**), a diferença entre o 90º e o 10º percentil (P90 − P10) alcança **1,88 ponto** nos Anos Iniciais ($n = 1.489$), **1,42 ponto** nos Anos Finais ($n = 1.246$) e **1,03 ponto** no Ensino Médio ($n = 596$).
 
 ![Desempenho por Região Intermediária](docs/imagens/01_desempenho_regioes_intermediarias.png)

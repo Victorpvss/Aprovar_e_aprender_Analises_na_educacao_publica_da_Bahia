@@ -37,7 +37,7 @@ Uma limitação relevante da avaliação em larga escala é que escolas pequenas
 | **Ensino Médio** | **Aprovação 2025 (%)** | 1.084 | 93,30 | 95,00 | 90,80 | 97,23 | 6,43 | 5,71 | 59,90 – 100,00 |
 
 ### Variação entre as 10 Regiões Intermediárias
-- As regiões de **Guanambi** e **Vitória da Conquista** lideram consistentemente a nota média do Saeb nas três etapas (AI: `5,82` e `5,69`; AF: `4,83` e `4,93`; EM: `4,22` e `4,20`), seguidas por **Paulo Afonso** no Ensino Fundamental.
+- **Vitória da Conquista** fica entre as duas primeiras regiões intermediárias nas três etapas (AI: `5,69`, 2ª; AF: `4,93`, 1ª; EM: `4,20`, 2ª), e **Guanambi** lidera nos Anos Iniciais (`5,82`) e no Ensino Médio (`4,22`), ficando em 3º nos Anos Finais (`4,83`), atrás de **Paulo Afonso** (`4,87`, 2ª em AF e 3ª em AI).
 - **Salvador** aparece acima da média nos Anos Iniciais (`5,57`, 4ª posição), mas cai para a **última posição nos Anos Finais (`4,42`, n=367 escolas)** e para a 8ª posição no Ensino Médio (`3,91`, n=202).
 - A dispersão **entre escolas** (IQR de `0,98` em AI, `0,80` em AF e `0,60` em EM) é maior que a distância entre a melhor e a pior região intermediária (`0,63` ponto em AI, `0,51` em AF e `0,34` em EM), mostrando que desigualdades internas dentro das regiões são muito expressivas.
 

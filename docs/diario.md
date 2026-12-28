@@ -256,7 +256,7 @@ git push origin main
   - Declaração explícita de defasagem temporal (2022/2023/2024/2025) e percentual de escolas ativas sem nota divulgada (57,44% AI, 21,55% AF, 11,40% EM).
 
 ### Principais achados reais registrados (`docs/analise_resultados.md` e `docs/resultados_analise.json`)
-- **P1:** Médias Saeb 2025 = `5,48` (AI, `n=3.503`), `4,61` (AF, `n=2.411`), `4,02` (EM, `n=1.034`). Regiões de *Guanambi* e *Vitória da Conquista* lideram nas 3 etapas; *Salvador* fica em 4º nos Anos Iniciais (`5,57`) mas cai para 10º nos Anos Finais (`4,42`).
+- **P1:** Médias Saeb 2025 = `5,48` (AI, `n=3.503`), `4,61` (AF, `n=2.411`), `4,02` (EM, `n=1.034`). *Vitória da Conquista* fica entre as duas primeiras regiões nas três etapas e *Guanambi* lidera em AI e EM (3º em AF, atrás de *Paulo Afonso*); *Salvador* fica em 4º nos Anos Iniciais (`5,57`) mas cai para 10º nos Anos Finais (`4,42`).
 - **P2 (Aprovação × Saeb):** correlação fraca nas 3 etapas (`Pearson r = 0,28` AI, `0,20` AF, `0,20` EM). Mais de 40% das escolas com aprovação ≥ 95% ficam abaixo da mediana estadual do Saeb (`41,9%` AI, `40,4%` AF, `44,0%` EM).
 - **P3 (Mesmo INSE):** amplitude P90−P10 dentro do Nível III de INSE é de `1,88` ponto em AI (`n=1.489`), `1,42` em AF (`n=1.246`) e `1,03` em EM (`n=596`).
 - **P4 (Equiparado por INSE):** nos Anos Iniciais destacam-se água potável (`+0,13`), localização urbana (`+0,11`, metade do efeito bruto `+0,24`), biblioteca (`+0,09`) e quadra (`+0,08`); nos Anos Finais escolas estaduais ficam `-0,40` ponto abaixo das municipais mesmo equiparadas por INSE; no Ensino Médio destaca-se laboratório de ciências (`+0,10`).

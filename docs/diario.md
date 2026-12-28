@@ -248,7 +248,7 @@ git push origin main
 ### Decisões técnicas e metodológicas
 - Instalados `matplotlib 3.11.2`, `seaborn 0.13.2`, `scipy 1.18.1` e `scikit-learn 1.10.0` (registrados em `requirements.txt`).
 - Implementado `src/analise/executar_analise.py` lendo diretamente da camada Gold (`workspace.edu_ba_gold`) e persistindo também a tabela analítica `workspace.edu_ba_gold.analise_residuos_escolas_2025` (6.445 linhas) para uso posterior no Dashboard (Fase 7).
-- Todas as 6 perguntas foram analisadas separadamente por etapa (`anos_iniciais`, `anos_finais`, `ensino_medio`), seguindo todas as salvaguardas metodológicas da SPEC:
+- Todas as 6 perguntas foram analisadas separadamente por etapa (`anos_iniciais`, `anos_finais`, `ensino_medio`), seguindo todas as salvaguardas metodológicas definidas no escopo do projeto:
   - Aprovação × Saeb (nunca Aprovação × Ideb);
   - Infraestrutura, água/saneamento escolar, localização e rede equiparados em quartis de INSE 2023;
   - Investimento municipal por aluno (SICONFI 2024) cruzado exclusivamente com a rede municipal nos Anos Iniciais e Anos Finais (Ensino Médio estadual excluído) e comparado entre pares de perfil urbano/rural e renda semelhantes para prevenir falácia ecológica;
@@ -387,5 +387,8 @@ databricks bundle summary
    - **P2:** incluída a referência de **50%** (esperado sob independência) junto aos `40,4%–44,0%` abaixo da mediana.
    - **P4:** adicionados **IC 95%** estratificados (no gráfico 4 e nos textos), destacando que água potável em AI se apoia em `73` escolas sem o item (`IC [-0,02; +0,29]`) e mencionando resultados negativos/nulos como laboratório de ciências nos Anos Iniciais (`-0,08`, `IC [-0,23; +0,07]`).
    - **P5:** incluídos os p-valores exatos de Spearman e Mann-Whitney dos 5 estratos (AI e AF), recalibrando a conclusão para **sinal positivo fraco e estatisticamente inconclusivo** (0/10 correlações de Spearman com $p < 0{,}05$) e removendo extrapolações não medidas sobre gestão.
-5. **Boas práticas de repositório:**
-   - Versões exatas (`==`) fixadas em `requirements.txt`, adicionada licença `LICENSE` (MIT) e `SPEC.md` adicionado ao `.gitignore` e removido do histórico público do repositório (mantido apenas localmente).
+5. **Boas práticas de repositório e ajustes finais:**
+   - Versões exatas (`==`) fixadas em `requirements.txt`, adicionada licença `LICENSE` (MIT) e notas locais de planejamento mantidas fora do repositório via `.gitignore`.
+   - Critério de amostra mínima na P4 elevado para `n >= 30` por grupo (marcando `Internet para alunos` no Ensino Médio como amostra insuficiente, `n_sem = 19`, sem riscar o gráfico).
+   - Regra `5c` no `test_qualidade_dados.py` reforçada com teto real de tolerância (`<= 5` municípios suspeitos) para barrar cargas corrompidas em massa.
+   - `executar_analise.py` atualizado para ler `workspace.edu_ba_gold.analise_residuos_escolas_2025` diretamente (fonte única de verdade compartilhada com o Dashboard, sem duplicar a regressão).

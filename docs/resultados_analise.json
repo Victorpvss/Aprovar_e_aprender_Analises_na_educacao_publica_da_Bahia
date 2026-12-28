@@ -1325,17 +1325,9 @@
           "ic95_sup": 0.129
         },
         "in_internet_alunos": {
-          "suficiente": true,
           "n_com": 859,
           "n_sem": 19,
-          "pct_com": 97.8,
-          "media_com": 4.067,
-          "media_sem": 3.93,
-          "diff_bruta": 0.137,
-          "diff_equiparada_inse": -0.014,
-          "se_equiparado": 0.312,
-          "ic95_inf": -0.625,
-          "ic95_sup": 0.598
+          "suficiente": false
         },
         "is_urbana": {
           "suficiente": true,
@@ -1628,15 +1620,9 @@
   },
   "pergunta_6_acima_do_esperado": {
     "anos_iniciais": {
+      "fonte_modelo": "workspace.edu_ba_gold.analise_residuos_escolas_2025",
       "n_escolas_modelo": 3235,
       "r2": 0.1036,
-      "intercepto": 2.0412,
-      "coeficientes": {
-        "media_inse": 0.766,
-        "is_urbana": 0.065,
-        "rede_estadual": -0.8137
-      },
-      "rede_referencia": "Municipal",
       "residuo_desvio_padrao": 0.716,
       "residuo_p90_limiar_destaque": 0.923,
       "qtd_escolas_acima_p90": 324,
@@ -1879,15 +1865,9 @@
       }
     },
     "anos_finais": {
+      "fonte_modelo": "workspace.edu_ba_gold.analise_residuos_escolas_2025",
       "n_escolas_modelo": 2332,
       "r2": 0.1323,
-      "intercepto": 1.5141,
-      "coeficientes": {
-        "media_inse": 0.7108,
-        "is_urbana": -0.0266,
-        "rede_estadual": -0.4152
-      },
-      "rede_referencia": "Municipal",
       "residuo_desvio_padrao": 0.572,
       "residuo_p90_limiar_destaque": 0.731,
       "qtd_escolas_acima_p90": 234,
@@ -2130,16 +2110,9 @@
       }
     },
     "ensino_medio": {
+      "fonte_modelo": "workspace.edu_ba_gold.analise_residuos_escolas_2025",
       "n_escolas_modelo": 878,
       "r2": 0.1669,
-      "intercepto": 2.0184,
-      "coeficientes": {
-        "media_inse": 0.4801,
-        "is_urbana": -0.0039,
-        "rede_federal": 0.9053,
-        "rede_municipal": -0.4895
-      },
-      "rede_referencia": "Estadual",
       "residuo_desvio_padrao": 0.407,
       "residuo_p90_limiar_destaque": 0.495,
       "qtd_escolas_acima_p90": 88,

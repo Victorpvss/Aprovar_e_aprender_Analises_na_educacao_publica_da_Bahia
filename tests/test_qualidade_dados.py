@@ -130,6 +130,7 @@ def executar_auditoria_qualidade(
     )
 
     # 5c. Auditoria de anomalias extremas no investimento SICONFI (< R$ 3.000 ou > R$ 35.000/aluno)
+    # Exige consistência da flag E teto de tolerância (<= 5 municípios, ~1% da BA) para barrar cargas corrompidas em massa
     anomalias_sem_flag = dim_mun.filter(
         F.col("investimento_por_aluno_municipal").isNotNull()
         & (
@@ -139,10 +140,11 @@ def executar_auditoria_qualidade(
         & (~F.coalesce(F.col("flag_investimento_suspeito"), F.lit(False)))
     ).count()
     qtd_suspeitos = dim_mun.filter(F.col("flag_investimento_suspeito") == True).count()
+    max_suspeitos_aceitavel = 5
     registrar(
-        "5c. Anomalias de investimento/aluno sinalizadas (faixa plausível R$ 3k–35k)",
-        anomalias_sem_flag == 0,
-        f"anomalias_sem_flag={anomalias_sem_flag}, municipios_sinalizados={qtd_suspeitos}",
+        "5c. Anomalias de investimento/aluno sinalizadas e dentro da tolerância (R$ 3k–35k, máx 5 mun.)",
+        anomalias_sem_flag == 0 and qtd_suspeitos <= max_suspeitos_aceitavel,
+        f"anomalias_sem_flag={anomalias_sem_flag}, municipios_sinalizados={qtd_suspeitos}/{max_suspeitos_aceitavel}",
     )
 
     # 6. Reconciliação de contagens, cobertura dos JOINs e tabela de resíduos do Dashboard

@@ -17,7 +17,7 @@ Outros pontos importantes da análise (sempre tratando como associação, nunca 
 - Na rede municipal (cruzando o SICONFI 2024 exclusivamente com escolas municipais de Anos Iniciais e Finais), a correlação entre gasto por aluno e nota é próxima de zero (`ρ = 0,05` em AI e `0,01` em AF), e mesmo comparando municípios pares por perfil urbano/rural e renda há apenas um sinal fraco e ainda inconclusivo (`p > 0,05` nas correlações por grupo).
 
 **O que mais aprendi construindo na prática:**
-- Estruturar testes sobre as **funções PySpark reais** do pipeline (`pytest`) e uma **porta de qualidade de dados sobre Delta Lake** dentro do próprio Job no Databricks — que pegou tanto a convenção `"-"` do IBGE SIDRA em municípios 100% urbanos (Salvador, Madre de Deus e Itaparica) quanto uma declaração atípica no SICONFI (Ipupiara, R\$ 1.093/aluno sem subfunção de Ensino Fundamental).
+- Estruturar testes sobre as **funções PySpark reais** do pipeline (`pytest`) e uma **porta de qualidade de dados sobre Delta Lake** dentro do próprio Job no Databricks. Os testes de qualidade no Job pegaram a convenção `"-"` do IBGE SIDRA em municípios 100% urbanos (Salvador, Madre de Deus e Itaparica). Numa revisão posterior, identifiquei uma declaração atípica no SICONFI (Ipupiara, R\$ 1.093 por aluno, sem subfunção de Ensino Fundamental) e passei a sinalizá-la no pipeline.
 - Lidar com certificados SSL no Windows (`truststore`), adaptar scripts Python para Jobs Serverless e versionar pipeline e dashboard como código.
 
 O código completo, os testes, os gráficos e o diário técnico estão abertos para consulta e reprodução no GitHub:

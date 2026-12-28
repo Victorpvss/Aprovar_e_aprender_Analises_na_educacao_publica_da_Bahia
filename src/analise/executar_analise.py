@@ -1,4 +1,4 @@
-"""Fase 5 — Análise estatística das 6 perguntas da SPEC e geração de gráficos em docs/imagens/."""
+"""Fase 5 — Análise estatística das 6 perguntas do projeto e geração de gráficos em docs/imagens/."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from scipy import stats
-from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -53,13 +52,15 @@ def normalizar_nome_regiao(serie: pd.Series) -> pd.Series:
     return serie.astype(str).str.replace(" ¿ ", " - ", regex=False).str.replace("¿", "-", regex=False)
 
 
-def carregar_dados_gold(catalog: str = "workspace", schema_gold: str = "edu_ba_gold") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def carregar_dados_gold(catalog: str = "workspace", schema_gold: str = "edu_ba_gold") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     spark = get_spark()
     df_fato_2025 = spark.table(f"{catalog}.{schema_gold}.fato_desempenho").filter("ano = 2025").toPandas()
     df_esc = spark.table(f"{catalog}.{schema_gold}.dim_escola").toPandas()
     df_mun = spark.table(f"{catalog}.{schema_gold}.dim_municipio").toPandas()
+    df_residuos_gold = spark.table(f"{catalog}.{schema_gold}.analise_residuos_escolas_2025").toPandas()
     df_mun["regiao_intermediaria"] = normalizar_nome_regiao(df_mun["regiao_intermediaria"])
     df_mun["regiao_imediata"] = normalizar_nome_regiao(df_mun["regiao_imediata"])
+    df_residuos_gold["regiao_intermediaria"] = normalizar_nome_regiao(df_residuos_gold["regiao_intermediaria"])
     df_serie = (
         spark.table(f"{catalog}.{schema_gold}.fato_desempenho")
         .filter("ideb IS NOT NULL")
@@ -76,7 +77,7 @@ def carregar_dados_gold(catalog: str = "workspace", schema_gold: str = "edu_ba_g
         )
         .sort_values(["etapa", "ano"])
     )
-    return df_fato_2025, df_esc, df_mun, df_serie
+    return df_fato_2025, df_esc, df_mun, df_serie, df_residuos_gold
 
 
 def resumo_descritivo(serie: pd.Series) -> dict:
@@ -350,7 +351,7 @@ def diferenca_equiparada_por_inse(sub: pd.DataFrame, col_bin: str) -> dict:
     df_v = sub[sub[col_bin].isin([0, 1]) & sub["nota_saeb"].notna() & sub["media_inse"].notna()].copy()
     n1_tot = int((df_v[col_bin] == 1).sum())
     n0_tot = int((df_v[col_bin] == 0).sum())
-    if n1_tot < 15 or n0_tot < 15:
+    if n1_tot < 30 or n0_tot < 30:
         return {"n_com": n1_tot, "n_sem": n0_tot, "suficiente": False}
 
     diff_bruta = float(df_v[df_v[col_bin] == 1]["nota_saeb"].mean() - df_v[df_v[col_bin] == 0]["nota_saeb"].mean())
@@ -461,14 +462,16 @@ def analisar_pergunta_4(df_base: pd.DataFrame) -> dict:
         ax.axvline(0, color="#222222", linewidth=1.0)
         for idx, row in df_p.iterrows():
             if not row["suficiente"]:
-                ax.text(0.02, idx, f"100% com item (n_sem={int(row['n_sem'])})", va="center", ha="left", fontsize=7.8, color="#666666", style="italic")
+                msg = (
+                    "100% com item (n_sem=0)"
+                    if int(row["n_sem"]) == 0
+                    else f"amostra insuficiente (n_sem={int(row['n_sem'])})"
+                )
+                ax.text(0.02, idx, msg, va="center", ha="left", fontsize=7.8, color="#666666", style="italic")
                 continue
             val = row["diff_eq"]
             err = row["err95"]
-            if err > 0.35:
-                # Quando n_sem é muito pequeno (ex: 19 no EM), IC 95% é amplo: exibe rótulo junto à barra para não estourar a borda
-                ax.text(0.03, idx + 0.24, f"{val:+.2f} (IC amplo, n_sem={int(row['n_sem'])})", va="center", ha="left", fontsize=7.4, fontweight="bold", color="#444444")
-            elif val >= 0:
+            if val >= 0:
                 ax.text(min(val + err + 0.015, 0.48), idx + 0.18, f"{val:+.2f}", va="center", ha="left", fontsize=8.0, fontweight="bold")
             else:
                 ax.text(max(val - err - 0.015, -0.39), idx + 0.18, f"{val:+.2f}", va="center", ha="right", fontsize=8.0, fontweight="bold")
@@ -697,63 +700,21 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
     return res
 
 
-def analisar_pergunta_6(df_base: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
-    """P6: Regressão linear simples (nota_saeb ~ media_inse + localizacao + rede) para escolas e municípios acima do esperado."""
+def analisar_pergunta_6(df_residuos_gold: pd.DataFrame, df_esc: pd.DataFrame) -> dict:
+    """P6: Lê os resíduos diretamente da tabela Gold `analise_residuos_escolas_2025` (fonte única de verdade
+    compartilhada com o Dashboard) para gerar estatísticas e o Gráfico 6 sem duplicar a regressão.
+    """
     res = {}
-    dfs_residuos = []
+    df_merged = df_residuos_gold.merge(
+        df_esc[["id_escola", "qtd_alunos_inse"]], on="id_escola", how="left"
+    )
 
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.5))
-
     min_escolas_mun = {"anos_iniciais": 5, "anos_finais": 3, "ensino_medio": 2}
 
     for ax, etapa in zip(axes, ETAPAS_ORDEM):
-        sub = df_base[
-            (df_base["etapa"] == etapa)
-            & df_base["nota_saeb"].notna()
-            & df_base["media_inse"].notna()
-            & df_base["localizacao"].notna()
-            & df_base["rede"].notna()
-        ].copy()
-
-        sub["is_urbana"] = (sub["localizacao"] == "Urbana").astype(float)
-        # Cria dummies de rede mantendo Municipal como referência (ou Estadual no Ensino Médio)
-        ref_rede = "Estadual" if etapa == "ensino_medio" else "Municipal"
-        redes_extras = [r for r in sorted(sub["rede"].unique()) if r != ref_rede and (sub["rede"] == r).sum() >= 5]
-        feature_cols = ["media_inse", "is_urbana"]
-        for r in redes_extras:
-            col_d = f"rede_{r.lower()}"
-            sub[col_d] = (sub["rede"] == r).astype(float)
-            feature_cols.append(col_d)
-
-        X = sub[feature_cols].values
-        y = sub["nota_saeb"].values
-        model = LinearRegression()
-        model.fit(X, y)
-        y_pred = model.predict(X)
-        r2 = float(r2_score(y, y_pred))
-
-        sub["nota_saeb_esperada"] = y_pred
-        sub["residuo_saeb"] = sub["nota_saeb"] - sub["nota_saeb_esperada"]
-        dfs_residuos.append(
-            sub[
-                [
-                    "id_escola",
-                    "cod_municipio",
-                    "nome_municipio",
-                    "regiao_intermediaria",
-                    "no_escola",
-                    "etapa",
-                    "rede",
-                    "localizacao",
-                    "media_inse",
-                    "inse_classificacao",
-                    "nota_saeb",
-                    "ideb",
-                    "nota_saeb_esperada",
-                    "residuo_saeb",
-                ]
-            ].copy()
-        )
+        sub = df_merged[df_merged["etapa"] == etapa].copy()
+        r2 = float(r2_score(sub["nota_saeb"].values, sub["nota_saeb_esperada"].values))
 
         # Destaques positivos (APENAS acima do esperado — NUNCA ranking de piores escolas!)
         # Filtro de consistência: escolas com pelo menos 20 alunos respondentes no INSE para reduzir ruído amostral
@@ -801,11 +762,9 @@ def analisar_pergunta_6(df_base: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
 
         p90_res = float(np.percentile(sub["residuo_saeb"], 90))
         res[etapa] = {
+            "fonte_modelo": "workspace.edu_ba_gold.analise_residuos_escolas_2025",
             "n_escolas_modelo": int(len(sub)),
             "r2": round(r2, 4),
-            "intercepto": round(float(model.intercept_), 4),
-            "coeficientes": {c: round(float(v), 4) for c, v in zip(feature_cols, model.coef_)},
-            "rede_referencia": ref_rede,
             "residuo_desvio_padrao": round(float(sub["residuo_saeb"].std(ddof=1)), 3),
             "residuo_p90_limiar_destaque": round(p90_res, 3),
             "qtd_escolas_acima_p90": int((sub["residuo_saeb"] >= p90_res).sum()),
@@ -854,7 +813,7 @@ def analisar_pergunta_6(df_base: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     fig.text(
         0.5,
         0.01,
-        "Modelo linear simples (Saeb ~ INSE + Localização + Rede). Resíduo positivo indica desempenho acima do esperado; modelo não captura gestão/equipe/rotatividade. "
+        "Modelo linear simples (Saeb ~ INSE + Localização + Rede) lido diretamente da camada Gold. Resíduo positivo indica desempenho acima do esperado. "
         + RODAPE_FONTES,
         ha="center",
         fontsize=8.0,
@@ -864,26 +823,12 @@ def analisar_pergunta_6(df_base: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     fig.savefig(IMG_DIR / "06_acima_do_esperado_residuos.png")
     plt.close(fig)
 
-    df_residuos_all = pd.concat(dfs_residuos, ignore_index=True)
-    return res, df_residuos_all
-
-
-def salvar_residuos_na_gold(df_residuos: pd.DataFrame, catalog: str = "workspace", schema_gold: str = "edu_ba_gold") -> None:
-    spark = get_spark()
-    sdf = spark.createDataFrame(df_residuos)
-    tabela = f"{catalog}.{schema_gold}.analise_residuos_escolas_2025"
-    (
-        sdf.write.format("delta")
-        .mode("overwrite")
-        .option("overwriteSchema", "true")
-        .saveAsTable(tabela)
-    )
-    print(f"[GOLD] Salva tabela analítica {tabela}: {sdf.count()} linhas")
+    return res
 
 
 def main() -> None:
     print("[ANALISE] Carregando tabelas da camada Gold no Databricks...")
-    df_fato_2025, df_esc, df_mun, df_serie = carregar_dados_gold()
+    df_fato_2025, df_esc, df_mun, df_serie, df_residuos_gold = carregar_dados_gold()
 
     # Junta fato 2025 com dimensões de escola e município
     df_base = (
@@ -914,9 +859,8 @@ def main() -> None:
     print("[ANALISE] Executando Pergunta 5 (rede municipal: investimento, renda, saneamento e pares)...")
     p5 = analisar_pergunta_5(df_base, df_mun)
 
-    print("[ANALISE] Executando Pergunta 6 (regressão linear e acima do esperado)...")
-    p6, _ = analisar_pergunta_6(df_base)
-    # Nota: a tabela workspace.edu_ba_gold.analise_residuos_escolas_2025 já é materializada pelo Job na camada Gold (src/gold/construir_gold.py).
+    print("[ANALISE] Executando Pergunta 6 (lendo resíduos OLS da camada Gold)...")
+    p6 = analisar_pergunta_6(df_residuos_gold, df_esc)
 
     resultados = {
         "defasagem_temporal_fontes": {

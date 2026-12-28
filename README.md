@@ -123,14 +123,14 @@ A correlação entre taxa de aprovação e nota padronizada do Saeb 2025 é **po
 Controlando por quartis de INSE 2023, as diferenças associadas à infraestrutura física são **pequenas** e muitos itens têm intervalo de confiança de 95% cruzando zero:
 * **Anos Iniciais ($n = 3.235$):** permanecem estritamente positivas **localização urbana** (`+0,11`, IC 95% `[+0,06; +0,17]`, metade do efeito bruto `+0,24`), **biblioteca/sala de leitura** (`+0,09`, IC `[+0,04; +0,14]`) e **quadra de esportes** (`+0,08`, IC `[+0,03; +0,14]`). **Água potável** aparece com `+0,13`, mas com IC 95% `[-0,02; +0,29]` por se apoiar em apenas `73` escolas sem o item; **laboratório de ciências** aparece negativo (`-0,08`, IC `[-0,23; +0,07]`, presente em só 3,1% das escolas AI).
 * **Anos Finais ($n = 2.332$):** todos os itens físicos têm IC 95% cruzando zero; o contraste estatisticamente robusto é de **rede**, com escolas **Estaduais** `-0,40` ponto abaixo das **Municipais** (`IC 95% [-0,48; -0,32]`) mesmo equiparadas por INSE.
-* **Ensino Médio ($n = 878$):** **laboratório de ciências** é o único item físico com IC 95% estritamente acima de zero (`+0,10`, IC `[+0,05; +0,16]`); demais itens cruzam zero (incluindo esgoto adequado `-0,07`, IC `[-0,23; +0,09]`).
+* **Ensino Médio ($n = 878$):** **laboratório de ciências** é o único item físico com IC 95% estritamente acima de zero (`+0,10`, IC `[+0,05; +0,16]`); demais itens cruzam zero (incluindo esgoto adequado `-0,07`, IC `[-0,23; +0,09]`), e *internet para alunos* possui amostra insuficiente de escolas sem o item (`n_sem = 19`).
 
 ![Infraestrutura e Saneamento Equiparados por INSE](docs/imagens/04_infraestrutura_saneamento_equiparado_inse.png)
 
 ### 4. Rede municipal: investimento por aluno e comparação entre pares
 Cruzando o orçamento municipal (SICONFI 2024, mediana de **R\$ 12.119/aluno/ano**, $n = 413$ municípios; 1 município sinalizado com declaração atípica `< R\$ 3.000/aluno`: **Ipupiara**, R\$ 1.093/aluno e subfunção `12.361` ausente) **exclusivamente** com a rede municipal nos Anos Iniciais e Anos Finais:
 * No agregado estadual (excluindo o valor atípico sinalizado), a correlação entre gasto por aluno e nota Saeb municipal é praticamente nula (**AI:** $\rho = 0{,}05$, $p = 0{,}32$; **AF:** $\rho = 0{,}01$, $p = 0{,}90$).
-* Comparando **municípios pares** (mesmo perfil urbano/rural e faixa de renda per capita), observa-se apenas um **sinal positivo fraco e estatisticamente inconclusivo** nos estratos de menor renda — **Rurais (`<40%` urbanos):** `+0,29` em AI ($\rho = 0{,}27, p = 0{,}054$) e `+0,11` em AF ($\rho = 0{,}07, p = 0{,}62$); **Intermediários (`40–70%`):** `+0,19` em AI ($\rho = 0{,}04, p = 0{,}68$) e `+0,20` em AF ($\rho = 0{,}17, p = 0{,}061$). **Nenhuma das 10 correlações de Spearman por estrato atinge $p < 0{,}05$**, não permitindo concluir associação consistente entre volume de gasto isolado e nota municipal.
+* Comparando **municípios pares** (mesmo perfil urbano/rural e faixa de renda per capita), observa-se apenas um **sinal positivo fraco e estatisticamente inconclusivo** nos estratos de menor renda — **Rurais (`<40%` urbanos):** `+0,29` em AI ($\rho = 0{,}27, p = 0{,}054$) e `+0,11` em AF ($\rho = 0{,}07, p = 0{,}62$); **Intermediários (`40–70%`):** `+0,19` em AI ($\rho = 0{,}04, p = 0{,}68$) e `+0,20` em AF ($\rho = 0{,}17, p = 0{,}061$; teste de Mann-Whitney entre metades `p = 0,018`). **Nenhuma das 10 correlações de Spearman por estrato atinge $p < 0{,}05$**, e com 10 comparações simultâneas um único $p = 0{,}018$ isolado pode surgir ao acaso — não permitindo concluir associação consistente entre volume de gasto isolado e nota municipal.
 
 ![Rede Municipal: Investimento por Aluno e Pares](docs/imagens/05_rede_municipal_investimento_pares.png)
 
@@ -191,7 +191,7 @@ O modelo linear simples (`nota_saeb ~ media_inse + localizacao + rede`) explica 
    .\.venv\Scripts\python.exe -u src\ingestao\upload_volume.py
    ```
 
-5. **Execute o Teste 1 sobre as funções PySpark reais do pipeline:**
+5. **Execute o Teste 1 sobre as funções PySpark reais do pipeline** *(requer a autenticação da Databricks CLI do passo 2, pois utiliza Databricks Connect)*:
    ```powershell
    .\.venv\Scripts\pytest.exe tests\test_transformacoes.py -v
    ```

@@ -95,7 +95,7 @@ Para evitar confundimento socioeconômico, todas as comparações foram **equipa
   - O único contraste estatisticamente robusto é de **rede administrativa**: escolas **Estaduais** (`n = 182`, Saeb médio `4,28`) ficam **`-0,40` ponto abaixo das Municipais** (`n = 2.149`, Saeb médio `4,64`; **IC 95% `[-0,48; -0,32]`**) mesmo após equiparação por INSE.
 - **Ensino Médio (`n = 878` com INSE):**
   - 100% das 878 escolas avaliadas com INSE possuem água potável.
-  - O único item físico com **IC 95% estritamente positivo** é **laboratório de ciências (`+0,10`, IC 95% `[+0,05; +0,16]`)**. Os demais cruzam zero: `lab. informática` (`+0,05`, IC `[-0,01; +0,11]`), `quadra` (`+0,05`, IC `[-0,04; +0,13]`), `biblioteca` (`+0,04`, IC `[-0,05; +0,13]`), `urbana` (`+0,03`, IC `[-0,07; +0,13]`), `internet` (`-0,01`, IC amplo `[-0,63; +0,60]` com apenas 19 escolas sem o item) e `esgoto adequado` (`-0,07`, IC `[-0,23; +0,09]`).
+  - O único item físico com **IC 95% estritamente positivo** é **laboratório de ciências (`+0,10`, IC 95% `[+0,05; +0,16]`)**. Os demais cruzam zero: `lab. informática` (`+0,05`, IC `[-0,01; +0,11]`), `quadra` (`+0,05`, IC `[-0,04; +0,13]`), `biblioteca` (`+0,04`, IC `[-0,05; +0,13]`), `urbana` (`+0,03`, IC `[-0,07; +0,13]`) e `esgoto adequado` (`-0,07`, IC `[-0,23; +0,09]`). `Internet para alunos` possui **amostra insuficiente** de escolas sem o item (`n_sem = 19` de 878).
   - Por rede, as **7 escolas Federais** avaliadas (`Saeb 5,30`, `INSE 4,96`) superam a rede **Estadual** (`4,06`, `n = 862`) e as **9 escolas Municipais** (`3,57`).
 
 ![Infraestrutura, saneamento e localização equiparados por INSE](imagens/04_infraestrutura_saneamento_equiparado_inse.png)
@@ -114,7 +114,7 @@ Para evitar confundimento socioeconômico, todas as comparações foram **equipa
 - **Comparação entre pares de perfil semelhante (Perfil Urbano/Rural × Renda per capita — sinal fraco e inconclusivo):**
   - Nos estratos de menor renda, há um **sinal positivo fraco, porém estatisticamente inconclusivo**, pois **nenhuma das 10 correlações de Spearman por estrato atinge $p < 0{,}05$**:
     - **Rurais (`<40%` urbanos) com renda ≤ mediana (`n = 50`, esgotamento médio `12,1%`):** AI `+0,29` (`5,53` vs `5,24`; $\rho = +0,27, p = 0,054$; Mann-Whitney $p = 0,091$); AF `+0,11` (`4,63` vs `4,53`; $\rho = +0,07, p = 0,62$; MW $p = 0,79$).
-    - **Intermediários (`40–70%` urbanos) com renda ≤ mediana (`n = 129`):** AI `+0,19` (`5,60` vs `5,41`; $\rho = +0,04, p = 0,68$; MW $p = 0,15$); AF `+0,20` (`4,79` vs `4,58`; $\rho = +0,17, p = 0,061$; MW $p = 0,018$).
+    - **Intermediários (`40–70%` urbanos) com renda ≤ mediana (`n = 129`):** AI `+0,19` (`5,60` vs `5,41`; $\rho = +0,04, p = 0,68$; MW $p = 0,15$); AF `+0,20` (`4,79` vs `4,58`; $\rho = +0,17, p = 0,061$; MW $p = 0,018$ — único teste não-paramétrico abaixo de 0,05, mas que pode surgir ao acaso em 10 comparações simultâneas).
     - **Estratos urbanos (`≥70%`) ou com renda > mediana:** diferenças próximas de zero ou levemente negativas (`-0,03` a `-0,20`, todas com $p > 0,09$).
   - Portanto, **os dados não permitem concluir associação consistente** entre volume adicional de gasto por aluno isoladamente e desempenho municipal; fatores não observados nesta base (como composição detalhada das despesas e condições pedagógicas locais) precisam ser investigados em estudos futuros.
 

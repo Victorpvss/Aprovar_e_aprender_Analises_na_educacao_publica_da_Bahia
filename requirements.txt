@@ -5,3 +5,9 @@ pytest
 
 # Fase 1 — Ingestão (APIs e downloads HTTP)
 requests
+
+# Fase 5 — Análise estatística e visualizações
+matplotlib
+seaborn
+scipy
+scikit-learn

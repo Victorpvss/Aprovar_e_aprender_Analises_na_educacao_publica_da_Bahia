@@ -1,0 +1,2271 @@
+{
+  "defasagem_temporal_fontes": {
+    "censo_demografico_ibge_renda_esgoto_urbano_rural": 2022,
+    "inse_escolas_inep": 2023,
+    "siconfi_despesas_educacao_tesouro": 2024,
+    "ideb_saeb_taxas_rendimento_censo_escolar_inep": 2025
+  },
+  "serie_historica_ideb_ba": [
+    {
+      "ano": 2005,
+      "etapa": "anos_finais",
+      "media_ideb": 2.549,
+      "media_saeb": 3.973,
+      "media_aprovacao": 64.51,
+      "n_escolas": 1310
+    },
+    {
+      "ano": 2007,
+      "etapa": "anos_finais",
+      "media_ideb": 2.74,
+      "media_saeb": 4.034,
+      "media_aprovacao": 67.829,
+      "n_escolas": 1622
+    },
+    {
+      "ano": 2009,
+      "etapa": "anos_finais",
+      "media_ideb": 2.884,
+      "media_saeb": 4.048,
+      "media_aprovacao": 71.381,
+      "n_escolas": 2483
+    },
+    {
+      "ano": 2011,
+      "etapa": "anos_finais",
+      "media_ideb": 3.022,
+      "media_saeb": 4.112,
+      "media_aprovacao": 73.671,
+      "n_escolas": 2266
+    },
+    {
+      "ano": 2013,
+      "etapa": "anos_finais",
+      "media_ideb": 3.131,
+      "media_saeb": 4.153,
+      "media_aprovacao": 75.465,
+      "n_escolas": 2259
+    },
+    {
+      "ano": 2015,
+      "etapa": "anos_finais",
+      "media_ideb": 3.329,
+      "media_saeb": 4.451,
+      "media_aprovacao": 74.918,
+      "n_escolas": 2245
+    },
+    {
+      "ano": 2017,
+      "etapa": "anos_finais",
+      "media_ideb": 3.529,
+      "media_saeb": 4.489,
+      "media_aprovacao": 78.662,
+      "n_escolas": 1848
+    },
+    {
+      "ano": 2019,
+      "etapa": "anos_finais",
+      "media_ideb": 3.813,
+      "media_saeb": 4.653,
+      "media_aprovacao": 81.864,
+      "n_escolas": 2259
+    },
+    {
+      "ano": 2021,
+      "etapa": "anos_finais",
+      "media_ideb": 4.239,
+      "media_saeb": 4.566,
+      "media_aprovacao": 92.886,
+      "n_escolas": 1336
+    },
+    {
+      "ano": 2023,
+      "etapa": "anos_finais",
+      "media_ideb": 3.937,
+      "media_saeb": 4.48,
+      "media_aprovacao": 87.894,
+      "n_escolas": 2287
+    },
+    {
+      "ano": 2025,
+      "etapa": "anos_finais",
+      "media_ideb": 4.23,
+      "media_saeb": 4.613,
+      "media_aprovacao": 91.541,
+      "n_escolas": 2410
+    },
+    {
+      "ano": 2005,
+      "etapa": "anos_iniciais",
+      "media_ideb": 2.72,
+      "media_saeb": 4.102,
+      "media_aprovacao": 67.719,
+      "n_escolas": 2298
+    },
+    {
+      "ano": 2007,
+      "etapa": "anos_iniciais",
+      "media_ideb": 3.137,
+      "media_saeb": 4.244,
+      "media_aprovacao": 74.831,
+      "n_escolas": 2656
+    },
+    {
+      "ano": 2009,
+      "etapa": "anos_iniciais",
+      "media_ideb": 3.319,
+      "media_saeb": 4.306,
+      "media_aprovacao": 77.909,
+      "n_escolas": 3826
+    },
+    {
+      "ano": 2011,
+      "etapa": "anos_iniciais",
+      "media_ideb": 3.739,
+      "media_saeb": 4.526,
+      "media_aprovacao": 83.151,
+      "n_escolas": 3385
+    },
+    {
+      "ano": 2013,
+      "etapa": "anos_iniciais",
+      "media_ideb": 3.711,
+      "media_saeb": 4.419,
+      "media_aprovacao": 84.068,
+      "n_escolas": 3222
+    },
+    {
+      "ano": 2015,
+      "etapa": "anos_iniciais",
+      "media_ideb": 4.184,
+      "media_saeb": 4.958,
+      "media_aprovacao": 84.428,
+      "n_escolas": 3202
+    },
+    {
+      "ano": 2017,
+      "etapa": "anos_iniciais",
+      "media_ideb": 4.504,
+      "media_saeb": 5.168,
+      "media_aprovacao": 87.009,
+      "n_escolas": 3449
+    },
+    {
+      "ano": 2019,
+      "etapa": "anos_iniciais",
+      "media_ideb": 4.689,
+      "media_saeb": 5.255,
+      "media_aprovacao": 89.154,
+      "n_escolas": 3612
+    },
+    {
+      "ano": 2021,
+      "etapa": "anos_iniciais",
+      "media_ideb": 4.724,
+      "media_saeb": 4.942,
+      "media_aprovacao": 95.658,
+      "n_escolas": 2417
+    },
+    {
+      "ano": 2023,
+      "etapa": "anos_iniciais",
+      "media_ideb": 4.78,
+      "media_saeb": 5.113,
+      "media_aprovacao": 93.361,
+      "n_escolas": 3431
+    },
+    {
+      "ano": 2025,
+      "etapa": "anos_iniciais",
+      "media_ideb": 5.262,
+      "media_saeb": 5.484,
+      "media_aprovacao": 95.846,
+      "n_escolas": 3503
+    },
+    {
+      "ano": 2017,
+      "etapa": "ensino_medio",
+      "media_ideb": 3.046,
+      "media_saeb": 3.894,
+      "media_aprovacao": 77.94,
+      "n_escolas": 398
+    },
+    {
+      "ano": 2019,
+      "etapa": "ensino_medio",
+      "media_ideb": 3.477,
+      "media_saeb": 4.244,
+      "media_aprovacao": 81.45,
+      "n_escolas": 624
+    },
+    {
+      "ano": 2021,
+      "etapa": "ensino_medio",
+      "media_ideb": 4.03,
+      "media_saeb": 4.358,
+      "media_aprovacao": 92.649,
+      "n_escolas": 73
+    },
+    {
+      "ano": 2023,
+      "etapa": "ensino_medio",
+      "media_ideb": 3.772,
+      "media_saeb": 4.081,
+      "media_aprovacao": 92.629,
+      "n_escolas": 813
+    },
+    {
+      "ano": 2025,
+      "etapa": "ensino_medio",
+      "media_ideb": 3.783,
+      "media_saeb": 4.02,
+      "media_aprovacao": 93.542,
+      "n_escolas": 1034
+    }
+  ],
+  "pergunta_1_variacao_territorial": {
+    "por_etapa": {
+      "anos_iniciais": {
+        "escolas_ativas_com_matricula_censo_2025": 8230,
+        "escolas_com_ideb_2025": 3503,
+        "pct_escolas_sem_nota_divulgada": 57.44,
+        "municipios_com_ideb_2025": 417,
+        "municipios_sem_ideb_2025": 0,
+        "pct_municipios_sem_nota_divulgada": 0.0,
+        "ideb_escolas": {
+          "n": 3503,
+          "media": 5.262,
+          "mediana": 5.2,
+          "desvio_padrao": 0.86,
+          "q1": 4.7,
+          "q3": 5.8,
+          "iqr": 1.1,
+          "p10": 4.2,
+          "p90": 6.3,
+          "min": 2.3,
+          "max": 9.2
+        },
+        "saeb_escolas": {
+          "n": 3503,
+          "media": 5.484,
+          "mediana": 5.46,
+          "desvio_padrao": 0.763,
+          "q1": 4.97,
+          "q3": 5.95,
+          "iqr": 0.98,
+          "p10": 4.54,
+          "p90": 6.45,
+          "min": 3.16,
+          "max": 9.24
+        },
+        "aprovacao_escolas": {
+          "n": 3622,
+          "media": 95.666,
+          "mediana": 97.6,
+          "desvio_padrao": 5.379,
+          "q1": 93.3,
+          "q3": 100.0,
+          "iqr": 6.7,
+          "p10": 88.4,
+          "p90": 100.0,
+          "min": 58.9,
+          "max": 100.0
+        },
+        "saeb_municipios": {
+          "n": 417,
+          "media": 5.508,
+          "mediana": 5.424,
+          "desvio_padrao": 0.582,
+          "q1": 5.126,
+          "q3": 5.842,
+          "iqr": 0.716,
+          "p10": 4.855,
+          "p90": 6.222,
+          "min": 4.306,
+          "max": 8.6
+        },
+        "ideb_municipios": {
+          "n": 417,
+          "media": 5.295,
+          "mediana": 5.233,
+          "desvio_padrao": 0.674,
+          "q1": 4.836,
+          "q3": 5.7,
+          "iqr": 0.864,
+          "p10": 4.478,
+          "p90": 6.086,
+          "min": 3.847,
+          "max": 8.6
+        }
+      },
+      "anos_finais": {
+        "escolas_ativas_com_matricula_censo_2025": 3072,
+        "escolas_com_ideb_2025": 2410,
+        "pct_escolas_sem_nota_divulgada": 21.55,
+        "municipios_com_ideb_2025": 416,
+        "municipios_sem_ideb_2025": 1,
+        "pct_municipios_sem_nota_divulgada": 0.24,
+        "ideb_escolas": {
+          "n": 2410,
+          "media": 4.23,
+          "mediana": 4.2,
+          "desvio_padrao": 0.738,
+          "q1": 3.7,
+          "q3": 4.7,
+          "iqr": 1.0,
+          "p10": 3.3,
+          "p90": 5.2,
+          "min": 1.8,
+          "max": 7.4
+        },
+        "saeb_escolas": {
+          "n": 2411,
+          "media": 4.613,
+          "mediana": 4.57,
+          "desvio_padrao": 0.617,
+          "q1": 4.195,
+          "q3": 4.99,
+          "iqr": 0.795,
+          "p10": 3.86,
+          "p90": 5.41,
+          "min": 2.89,
+          "max": 7.64
+        },
+        "aprovacao_escolas": {
+          "n": 2550,
+          "media": 91.072,
+          "mediana": 93.1,
+          "desvio_padrao": 8.177,
+          "q1": 86.4,
+          "q3": 97.6,
+          "iqr": 11.2,
+          "p10": 79.5,
+          "p90": 100.0,
+          "min": 54.5,
+          "max": 100.0
+        },
+        "saeb_municipios": {
+          "n": 416,
+          "media": 4.667,
+          "mediana": 4.61,
+          "desvio_padrao": 0.462,
+          "q1": 4.386,
+          "q3": 4.902,
+          "iqr": 0.516,
+          "p10": 4.163,
+          "p90": 5.22,
+          "min": 3.48,
+          "max": 6.828
+        },
+        "ideb_municipios": {
+          "n": 416,
+          "media": 4.268,
+          "mediana": 4.214,
+          "desvio_padrao": 0.577,
+          "q1": 3.85,
+          "q3": 4.6,
+          "iqr": 0.75,
+          "p10": 3.563,
+          "p90": 4.99,
+          "min": 2.85,
+          "max": 6.825
+        }
+      },
+      "ensino_medio": {
+        "escolas_ativas_com_matricula_censo_2025": 1167,
+        "escolas_com_ideb_2025": 1034,
+        "pct_escolas_sem_nota_divulgada": 11.4,
+        "municipios_com_ideb_2025": 416,
+        "municipios_sem_ideb_2025": 1,
+        "pct_municipios_sem_nota_divulgada": 0.24,
+        "ideb_escolas": {
+          "n": 1034,
+          "media": 3.783,
+          "mediana": 3.8,
+          "desvio_padrao": 0.528,
+          "q1": 3.5,
+          "q3": 4.1,
+          "iqr": 0.6,
+          "p10": 3.1,
+          "p90": 4.4,
+          "min": 2.2,
+          "max": 6.4
+        },
+        "saeb_escolas": {
+          "n": 1034,
+          "media": 4.02,
+          "mediana": 4.0,
+          "desvio_padrao": 0.472,
+          "q1": 3.72,
+          "q3": 4.32,
+          "iqr": 0.6,
+          "p10": 3.45,
+          "p90": 4.587,
+          "min": 2.74,
+          "max": 7.0
+        },
+        "aprovacao_escolas": {
+          "n": 1084,
+          "media": 93.304,
+          "mediana": 95.0,
+          "desvio_padrao": 5.714,
+          "q1": 90.8,
+          "q3": 97.225,
+          "iqr": 6.425,
+          "p10": 85.9,
+          "p90": 98.8,
+          "min": 59.9,
+          "max": 100.0
+        },
+        "saeb_municipios": {
+          "n": 416,
+          "media": 4.069,
+          "mediana": 4.06,
+          "desvio_padrao": 0.366,
+          "q1": 3.802,
+          "q3": 4.293,
+          "iqr": 0.49,
+          "p10": 3.627,
+          "p90": 4.57,
+          "min": 3.17,
+          "max": 5.22
+        },
+        "ideb_municipios": {
+          "n": 416,
+          "media": 3.866,
+          "mediana": 3.85,
+          "desvio_padrao": 0.412,
+          "q1": 3.6,
+          "q3": 4.1,
+          "iqr": 0.5,
+          "p10": 3.35,
+          "p90": 4.4,
+          "min": 2.4,
+          "max": 5.2
+        }
+      }
+    },
+    "regioes_intermediarias": {
+      "anos_iniciais": [
+        {
+          "regiao_intermediaria": "Guanambi",
+          "n_escolas": 228,
+          "n_municipios": 31,
+          "media_saeb": 5.816,
+          "mediana_saeb": 5.79,
+          "media_ideb": 5.69,
+          "mediana_ideb": 5.7,
+          "media_aprov": 97.748
+        },
+        {
+          "regiao_intermediaria": "Vitória da Conquista",
+          "n_escolas": 448,
+          "n_municipios": 77,
+          "media_saeb": 5.69,
+          "mediana_saeb": 5.675,
+          "media_ideb": 5.452,
+          "mediana_ideb": 5.4,
+          "media_aprov": 95.683
+        },
+        {
+          "regiao_intermediaria": "Paulo Afonso",
+          "n_escolas": 265,
+          "n_municipios": 30,
+          "media_saeb": 5.591,
+          "mediana_saeb": 5.54,
+          "media_ideb": 5.366,
+          "mediana_ideb": 5.4,
+          "media_aprov": 95.83
+        },
+        {
+          "regiao_intermediaria": "Salvador",
+          "n_escolas": 645,
+          "n_municipios": 33,
+          "media_saeb": 5.567,
+          "mediana_saeb": 5.55,
+          "media_ideb": 5.384,
+          "mediana_ideb": 5.4,
+          "media_aprov": 96.586
+        },
+        {
+          "regiao_intermediaria": "Barreiras",
+          "n_escolas": 186,
+          "n_municipios": 24,
+          "media_saeb": 5.436,
+          "mediana_saeb": 5.48,
+          "media_ideb": 5.258,
+          "mediana_ideb": 5.3,
+          "media_aprov": 96.75
+        },
+        {
+          "regiao_intermediaria": "Santo Antônio de Jesus",
+          "n_escolas": 264,
+          "n_municipios": 41,
+          "media_saeb": 5.414,
+          "mediana_saeb": 5.34,
+          "media_ideb": 5.162,
+          "mediana_ideb": 5.1,
+          "media_aprov": 95.364
+        },
+        {
+          "regiao_intermediaria": "Feira de Santana",
+          "n_escolas": 589,
+          "n_municipios": 83,
+          "media_saeb": 5.384,
+          "mediana_saeb": 5.36,
+          "media_ideb": 5.126,
+          "mediana_ideb": 5.1,
+          "media_aprov": 95.091
+        },
+        {
+          "regiao_intermediaria": "Irecê",
+          "n_escolas": 232,
+          "n_municipios": 29,
+          "media_saeb": 5.369,
+          "mediana_saeb": 5.335,
+          "media_ideb": 5.299,
+          "mediana_ideb": 5.3,
+          "media_aprov": 98.575
+        },
+        {
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "n_escolas": 384,
+          "n_municipios": 51,
+          "media_saeb": 5.327,
+          "mediana_saeb": 5.31,
+          "media_ideb": 4.96,
+          "mediana_ideb": 5.0,
+          "media_aprov": 93.124
+        },
+        {
+          "regiao_intermediaria": "Juazeiro",
+          "n_escolas": 262,
+          "n_municipios": 18,
+          "media_saeb": 5.191,
+          "mediana_saeb": 5.23,
+          "media_ideb": 4.978,
+          "mediana_ideb": 5.1,
+          "media_aprov": 95.781
+        }
+      ],
+      "anos_finais": [
+        {
+          "regiao_intermediaria": "Vitória da Conquista",
+          "n_escolas": 322,
+          "n_municipios": 77,
+          "media_saeb": 4.926,
+          "mediana_saeb": 4.9,
+          "media_ideb": 4.497,
+          "mediana_ideb": 4.5,
+          "media_aprov": 91.073
+        },
+        {
+          "regiao_intermediaria": "Paulo Afonso",
+          "n_escolas": 179,
+          "n_municipios": 30,
+          "media_saeb": 4.865,
+          "mediana_saeb": 4.89,
+          "media_ideb": 4.434,
+          "mediana_ideb": 4.4,
+          "media_aprov": 90.706
+        },
+        {
+          "regiao_intermediaria": "Guanambi",
+          "n_escolas": 180,
+          "n_municipios": 31,
+          "media_saeb": 4.831,
+          "mediana_saeb": 4.755,
+          "media_ideb": 4.575,
+          "mediana_ideb": 4.5,
+          "media_aprov": 94.673
+        },
+        {
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "n_escolas": 232,
+          "n_municipios": 51,
+          "media_saeb": 4.625,
+          "mediana_saeb": 4.57,
+          "media_ideb": 4.1,
+          "mediana_ideb": 4.1,
+          "media_aprov": 88.71
+        },
+        {
+          "regiao_intermediaria": "Feira de Santana",
+          "n_escolas": 416,
+          "n_municipios": 82,
+          "media_saeb": 4.579,
+          "mediana_saeb": 4.565,
+          "media_ideb": 4.138,
+          "mediana_ideb": 4.1,
+          "media_aprov": 90.122
+        },
+        {
+          "regiao_intermediaria": "Barreiras",
+          "n_escolas": 149,
+          "n_municipios": 24,
+          "media_saeb": 4.501,
+          "mediana_saeb": 4.5,
+          "media_ideb": 4.25,
+          "mediana_ideb": 4.2,
+          "media_aprov": 94.43
+        },
+        {
+          "regiao_intermediaria": "Santo Antônio de Jesus",
+          "n_escolas": 164,
+          "n_municipios": 41,
+          "media_saeb": 4.5,
+          "mediana_saeb": 4.46,
+          "media_ideb": 4.059,
+          "mediana_ideb": 4.0,
+          "media_aprov": 90.28
+        },
+        {
+          "regiao_intermediaria": "Irecê",
+          "n_escolas": 192,
+          "n_municipios": 29,
+          "media_saeb": 4.46,
+          "mediana_saeb": 4.575,
+          "media_ideb": 4.254,
+          "mediana_ideb": 4.3,
+          "media_aprov": 95.157
+        },
+        {
+          "regiao_intermediaria": "Juazeiro",
+          "n_escolas": 210,
+          "n_municipios": 18,
+          "media_saeb": 4.434,
+          "mediana_saeb": 4.42,
+          "media_ideb": 4.071,
+          "mediana_ideb": 4.05,
+          "media_aprov": 91.594
+        },
+        {
+          "regiao_intermediaria": "Salvador",
+          "n_escolas": 367,
+          "n_municipios": 33,
+          "media_saeb": 4.418,
+          "mediana_saeb": 4.36,
+          "media_ideb": 4.063,
+          "mediana_ideb": 4.0,
+          "media_aprov": 91.696
+        }
+      ],
+      "ensino_medio": [
+        {
+          "regiao_intermediaria": "Guanambi",
+          "n_escolas": 59,
+          "n_municipios": 30,
+          "media_saeb": 4.219,
+          "mediana_saeb": 4.22,
+          "media_ideb": 4.046,
+          "mediana_ideb": 4.0,
+          "media_aprov": 95.812
+        },
+        {
+          "regiao_intermediaria": "Vitória da Conquista",
+          "n_escolas": 148,
+          "n_municipios": 77,
+          "media_saeb": 4.203,
+          "mediana_saeb": 4.215,
+          "media_ideb": 4.015,
+          "mediana_ideb": 4.1,
+          "media_aprov": 95.153
+        },
+        {
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "n_escolas": 115,
+          "n_municipios": 51,
+          "media_saeb": 4.124,
+          "mediana_saeb": 4.14,
+          "media_ideb": 3.873,
+          "mediana_ideb": 3.9,
+          "media_aprov": 93.769
+        },
+        {
+          "regiao_intermediaria": "Paulo Afonso",
+          "n_escolas": 63,
+          "n_municipios": 30,
+          "media_saeb": 4.05,
+          "mediana_saeb": 4.11,
+          "media_ideb": 3.86,
+          "mediana_ideb": 3.9,
+          "media_aprov": 94.7
+        },
+        {
+          "regiao_intermediaria": "Feira de Santana",
+          "n_escolas": 194,
+          "n_municipios": 83,
+          "media_saeb": 4.001,
+          "mediana_saeb": 4.01,
+          "media_ideb": 3.761,
+          "mediana_ideb": 3.7,
+          "media_aprov": 93.716
+        },
+        {
+          "regiao_intermediaria": "Irecê",
+          "n_escolas": 53,
+          "n_municipios": 29,
+          "media_saeb": 3.966,
+          "mediana_saeb": 4.03,
+          "media_ideb": 3.794,
+          "mediana_ideb": 3.8,
+          "media_aprov": 95.009
+        },
+        {
+          "regiao_intermediaria": "Barreiras",
+          "n_escolas": 55,
+          "n_municipios": 24,
+          "media_saeb": 3.942,
+          "mediana_saeb": 3.98,
+          "media_ideb": 3.791,
+          "mediana_ideb": 3.8,
+          "media_aprov": 96.073
+        },
+        {
+          "regiao_intermediaria": "Salvador",
+          "n_escolas": 202,
+          "n_municipios": 33,
+          "media_saeb": 3.911,
+          "mediana_saeb": 3.86,
+          "media_ideb": 3.555,
+          "mediana_ideb": 3.6,
+          "media_aprov": 89.475
+        },
+        {
+          "regiao_intermediaria": "Juazeiro",
+          "n_escolas": 73,
+          "n_municipios": 18,
+          "media_saeb": 3.89,
+          "mediana_saeb": 3.91,
+          "media_ideb": 3.738,
+          "mediana_ideb": 3.8,
+          "media_aprov": 95.807
+        },
+        {
+          "regiao_intermediaria": "Santo Antônio de Jesus",
+          "n_escolas": 72,
+          "n_municipios": 41,
+          "media_saeb": 3.877,
+          "mediana_saeb": 3.795,
+          "media_ideb": 3.611,
+          "mediana_ideb": 3.55,
+          "media_aprov": 92.631
+        }
+      ]
+    }
+  },
+  "pergunta_2_aprovacao_vs_saeb": {
+    "anos_iniciais": {
+      "n_escolas": 3503,
+      "pearson_r": 0.2807,
+      "pearson_p": 1.9916729984013024e-64,
+      "spearman_rho": 0.2857,
+      "spearman_p": 8.906701945165853e-67,
+      "mediana_saeb": 5.46,
+      "qtd_aprov_ge_95": 2379,
+      "pct_aprov_ge_95": 67.91,
+      "qtd_aprov_ge_95_e_saeb_abaixo_mediana": 997,
+      "pct_das_aprov_ge_95_com_saeb_abaixo_mediana": 41.91
+    },
+    "anos_finais": {
+      "n_escolas": 2410,
+      "pearson_r": 0.2022,
+      "pearson_p": 1.1726066968601091e-23,
+      "spearman_rho": 0.2051,
+      "spearman_p": 2.6650309332533518e-24,
+      "mediana_saeb": 4.57,
+      "qtd_aprov_ge_95": 1004,
+      "pct_aprov_ge_95": 41.66,
+      "qtd_aprov_ge_95_e_saeb_abaixo_mediana": 406,
+      "pct_das_aprov_ge_95_com_saeb_abaixo_mediana": 40.44
+    },
+    "ensino_medio": {
+      "n_escolas": 1034,
+      "pearson_r": 0.2016,
+      "pearson_p": 6.078844505775969e-11,
+      "spearman_rho": 0.1956,
+      "spearman_p": 2.2559370343027877e-10,
+      "mediana_saeb": 4.0,
+      "qtd_aprov_ge_95": 545,
+      "pct_aprov_ge_95": 52.71,
+      "qtd_aprov_ge_95_e_saeb_abaixo_mediana": 240,
+      "pct_das_aprov_ge_95_com_saeb_abaixo_mediana": 44.04
+    }
+  },
+  "pergunta_3_mesmo_inse": {
+    "anos_iniciais": {
+      "n_escolas_com_inse": 3235,
+      "correlacao_pearson_inse_saeb": 0.3117,
+      "por_nivel_inse": {
+        "Nível II": {
+          "n": 200,
+          "media": 5.116,
+          "mediana": 5.045,
+          "desvio_padrao": 0.885,
+          "q1": 4.488,
+          "q3": 5.62,
+          "iqr": 1.132,
+          "p10": 4.038,
+          "p90": 6.292,
+          "min": 3.3,
+          "max": 7.46,
+          "diferenca_p90_p10": 2.254
+        },
+        "Nível III": {
+          "n": 1489,
+          "media": 5.347,
+          "mediana": 5.32,
+          "desvio_padrao": 0.74,
+          "q1": 4.84,
+          "q3": 5.8,
+          "iqr": 0.96,
+          "p10": 4.41,
+          "p90": 6.292,
+          "min": 3.16,
+          "max": 9.24,
+          "diferenca_p90_p10": 1.882
+        },
+        "Nível IV": {
+          "n": 1474,
+          "media": 5.666,
+          "mediana": 5.66,
+          "desvio_padrao": 0.683,
+          "q1": 5.19,
+          "q3": 6.08,
+          "iqr": 0.89,
+          "p10": 4.833,
+          "p90": 6.51,
+          "min": 3.53,
+          "max": 8.78,
+          "diferenca_p90_p10": 1.677
+        },
+        "Nível V+": {
+          "n": 72,
+          "media": 6.263,
+          "mediana": 6.27,
+          "desvio_padrao": 0.799,
+          "q1": 5.69,
+          "q3": 6.752,
+          "iqr": 1.062,
+          "p10": 5.241,
+          "p90": 7.299,
+          "min": 4.38,
+          "max": 8.33,
+          "diferenca_p90_p10": 2.058
+        }
+      }
+    },
+    "anos_finais": {
+      "n_escolas_com_inse": 2332,
+      "correlacao_pearson_inse_saeb": 0.3125,
+      "por_nivel_inse": {
+        "Nível II": {
+          "n": 166,
+          "media": 4.301,
+          "mediana": 4.24,
+          "desvio_padrao": 0.557,
+          "q1": 3.973,
+          "q3": 4.625,
+          "iqr": 0.652,
+          "p10": 3.63,
+          "p90": 5.05,
+          "min": 3.1,
+          "max": 6.24,
+          "diferenca_p90_p10": 1.42
+        },
+        "Nível III": {
+          "n": 1246,
+          "media": 4.519,
+          "mediana": 4.485,
+          "desvio_padrao": 0.576,
+          "q1": 4.11,
+          "q3": 4.9,
+          "iqr": 0.79,
+          "p10": 3.825,
+          "p90": 5.24,
+          "min": 2.89,
+          "max": 7.64,
+          "diferenca_p90_p10": 1.415
+        },
+        "Nível IV": {
+          "n": 858,
+          "media": 4.763,
+          "mediana": 4.705,
+          "desvio_padrao": 0.601,
+          "q1": 4.38,
+          "q3": 5.13,
+          "iqr": 0.75,
+          "p10": 4.05,
+          "p90": 5.55,
+          "min": 2.99,
+          "max": 7.33,
+          "diferenca_p90_p10": 1.5
+        },
+        "Nível V+": {
+          "n": 62,
+          "media": 5.294,
+          "mediana": 5.355,
+          "desvio_padrao": 0.69,
+          "q1": 4.82,
+          "q3": 5.65,
+          "iqr": 0.83,
+          "p10": 4.462,
+          "p90": 5.904,
+          "min": 3.82,
+          "max": 7.56,
+          "diferenca_p90_p10": 1.442
+        }
+      }
+    },
+    "ensino_medio": {
+      "n_escolas_com_inse": 878,
+      "correlacao_pearson_inse_saeb": 0.3511,
+      "por_nivel_inse": {
+        "Nível II": {
+          "n": 143,
+          "media": 3.913,
+          "mediana": 3.89,
+          "desvio_padrao": 0.422,
+          "q1": 3.655,
+          "q3": 4.21,
+          "iqr": 0.555,
+          "p10": 3.402,
+          "p90": 4.386,
+          "min": 2.74,
+          "max": 5.3,
+          "diferenca_p90_p10": 0.984
+        },
+        "Nível III": {
+          "n": 596,
+          "media": 4.04,
+          "mediana": 4.04,
+          "desvio_padrao": 0.397,
+          "q1": 3.78,
+          "q3": 4.31,
+          "iqr": 0.53,
+          "p10": 3.53,
+          "p90": 4.555,
+          "min": 2.96,
+          "max": 5.22,
+          "diferenca_p90_p10": 1.025
+        },
+        "Nível IV": {
+          "n": 120,
+          "media": 4.215,
+          "mediana": 4.22,
+          "desvio_padrao": 0.469,
+          "q1": 3.917,
+          "q3": 4.488,
+          "iqr": 0.57,
+          "p10": 3.639,
+          "p90": 4.77,
+          "min": 3.04,
+          "max": 5.87,
+          "diferenca_p90_p10": 1.131
+        },
+        "Nível V+": {
+          "n": 19,
+          "media": 4.986,
+          "mediana": 4.87,
+          "desvio_padrao": 0.605,
+          "q1": 4.625,
+          "q3": 5.09,
+          "iqr": 0.465,
+          "p10": 4.51,
+          "p90": 5.504,
+          "min": 4.25,
+          "max": 7.0,
+          "diferenca_p90_p10": 0.994
+        }
+      }
+    }
+  },
+  "pergunta_4_infra_saneamento_equiparado_inse": {
+    "anos_iniciais": {
+      "n_escolas_com_inse": 3235,
+      "fatores": {
+        "in_agua_potavel": {
+          "suficiente": true,
+          "n_com": 3162,
+          "n_sem": 73,
+          "pct_com": 97.7,
+          "media_com": 5.502,
+          "media_sem": 5.323,
+          "diff_bruta": 0.179,
+          "diff_equiparada_inse": 0.134
+        },
+        "in_esgoto_adequado_escola": {
+          "suficiente": true,
+          "n_com": 2235,
+          "n_sem": 1000,
+          "pct_com": 69.1,
+          "media_com": 5.534,
+          "media_sem": 5.419,
+          "diff_bruta": 0.115,
+          "diff_equiparada_inse": 0.043
+        },
+        "in_biblioteca_sala_leitura": {
+          "suficiente": true,
+          "n_com": 1586,
+          "n_sem": 1649,
+          "pct_com": 49.0,
+          "media_com": 5.555,
+          "media_sem": 5.444,
+          "diff_bruta": 0.111,
+          "diff_equiparada_inse": 0.092
+        },
+        "in_laboratorio_informatica": {
+          "suficiente": true,
+          "n_com": 452,
+          "n_sem": 2783,
+          "pct_com": 14.0,
+          "media_com": 5.499,
+          "media_sem": 5.498,
+          "diff_bruta": 0.001,
+          "diff_equiparada_inse": -0.02
+        },
+        "in_laboratorio_ciencias": {
+          "suficiente": true,
+          "n_com": 101,
+          "n_sem": 3134,
+          "pct_com": 3.1,
+          "media_com": 5.466,
+          "media_sem": 5.499,
+          "diff_bruta": -0.033,
+          "diff_equiparada_inse": -0.083
+        },
+        "in_quadra_esportes": {
+          "suficiente": true,
+          "n_com": 1248,
+          "n_sem": 1987,
+          "pct_com": 38.6,
+          "media_com": 5.552,
+          "media_sem": 5.465,
+          "diff_bruta": 0.087,
+          "diff_equiparada_inse": 0.084
+        },
+        "in_internet_alunos": {
+          "suficiente": true,
+          "n_com": 1367,
+          "n_sem": 1868,
+          "pct_com": 42.3,
+          "media_com": 5.51,
+          "media_sem": 5.49,
+          "diff_bruta": 0.02,
+          "diff_equiparada_inse": 0.032
+        },
+        "is_urbana": {
+          "suficiente": true,
+          "n_com": 1854,
+          "n_sem": 1381,
+          "pct_com": 57.3,
+          "media_com": 5.601,
+          "media_sem": 5.361,
+          "diff_bruta": 0.24,
+          "diff_equiparada_inse": 0.11
+        }
+      },
+      "redes_equiparadas": {
+        "Estadual": {
+          "n": 13,
+          "media_saeb": 4.472,
+          "mediana_saeb": 4.14,
+          "media_inse": 4.228
+        },
+        "Municipal": {
+          "n": 3222,
+          "media_saeb": 5.503,
+          "mediana_saeb": 5.48,
+          "media_inse": 4.47
+        }
+      },
+      "estadual_vs_municipal_equiparado": {
+        "n_com": 13,
+        "n_sem": 3222,
+        "suficiente": false
+      }
+    },
+    "anos_finais": {
+      "n_escolas_com_inse": 2332,
+      "fatores": {
+        "in_agua_potavel": {
+          "suficiente": true,
+          "n_com": 2272,
+          "n_sem": 60,
+          "pct_com": 97.4,
+          "media_com": 4.615,
+          "media_sem": 4.579,
+          "diff_bruta": 0.035,
+          "diff_equiparada_inse": 0.06
+        },
+        "in_esgoto_adequado_escola": {
+          "suficiente": true,
+          "n_com": 1568,
+          "n_sem": 764,
+          "pct_com": 67.2,
+          "media_com": 4.626,
+          "media_sem": 4.588,
+          "diff_bruta": 0.038,
+          "diff_equiparada_inse": -0.036
+        },
+        "in_biblioteca_sala_leitura": {
+          "suficiente": true,
+          "n_com": 1503,
+          "n_sem": 829,
+          "pct_com": 64.5,
+          "media_com": 4.635,
+          "media_sem": 4.574,
+          "diff_bruta": 0.061,
+          "diff_equiparada_inse": 0.025
+        },
+        "in_laboratorio_informatica": {
+          "suficiente": true,
+          "n_com": 497,
+          "n_sem": 1835,
+          "pct_com": 21.3,
+          "media_com": 4.604,
+          "media_sem": 4.616,
+          "diff_bruta": -0.012,
+          "diff_equiparada_inse": -0.021
+        },
+        "in_laboratorio_ciencias": {
+          "suficiente": true,
+          "n_com": 224,
+          "n_sem": 2108,
+          "pct_com": 9.6,
+          "media_com": 4.668,
+          "media_sem": 4.608,
+          "diff_bruta": 0.06,
+          "diff_equiparada_inse": -0.016
+        },
+        "in_quadra_esportes": {
+          "suficiente": true,
+          "n_com": 1420,
+          "n_sem": 912,
+          "pct_com": 60.9,
+          "media_com": 4.631,
+          "media_sem": 4.586,
+          "diff_bruta": 0.045,
+          "diff_equiparada_inse": 0.014
+        },
+        "in_internet_alunos": {
+          "suficiente": true,
+          "n_com": 1351,
+          "n_sem": 981,
+          "pct_com": 57.9,
+          "media_com": 4.608,
+          "media_sem": 4.622,
+          "diff_bruta": -0.014,
+          "diff_equiparada_inse": -0.01
+        },
+        "is_urbana": {
+          "suficiente": true,
+          "n_com": 1189,
+          "n_sem": 1143,
+          "pct_com": 51.0,
+          "media_com": 4.655,
+          "media_sem": 4.571,
+          "diff_bruta": 0.085,
+          "diff_equiparada_inse": -0.026
+        }
+      },
+      "redes_equiparadas": {
+        "Estadual": {
+          "n": 182,
+          "media_saeb": 4.276,
+          "mediana_saeb": 4.12,
+          "media_inse": 4.504
+        },
+        "Federal": {
+          "n": 1,
+          "media_saeb": 7.56,
+          "mediana_saeb": 7.56,
+          "media_inse": 6.15
+        },
+        "Municipal": {
+          "n": 2149,
+          "media_saeb": 4.641,
+          "mediana_saeb": 4.6,
+          "media_inse": 4.418
+        }
+      },
+      "estadual_vs_municipal_equiparado": {
+        "suficiente": true,
+        "n_com": 182,
+        "n_sem": 2149,
+        "pct_com": 7.8,
+        "media_com": 4.276,
+        "media_sem": 4.641,
+        "diff_bruta": -0.365,
+        "diff_equiparada_inse": -0.403
+      }
+    },
+    "ensino_medio": {
+      "n_escolas_com_inse": 878,
+      "fatores": {
+        "in_agua_potavel": {
+          "n_com": 878,
+          "n_sem": 0,
+          "suficiente": false
+        },
+        "in_esgoto_adequado_escola": {
+          "suficiente": true,
+          "n_com": 837,
+          "n_sem": 41,
+          "pct_com": 95.3,
+          "media_com": 4.061,
+          "media_sem": 4.126,
+          "diff_bruta": -0.066,
+          "diff_equiparada_inse": -0.068
+        },
+        "in_biblioteca_sala_leitura": {
+          "suficiente": true,
+          "n_com": 774,
+          "n_sem": 104,
+          "pct_com": 88.2,
+          "media_com": 4.075,
+          "media_sem": 3.977,
+          "diff_bruta": 0.098,
+          "diff_equiparada_inse": 0.04
+        },
+        "in_laboratorio_informatica": {
+          "suficiente": true,
+          "n_com": 527,
+          "n_sem": 351,
+          "pct_com": 60.0,
+          "media_com": 4.083,
+          "media_sem": 4.035,
+          "diff_bruta": 0.047,
+          "diff_equiparada_inse": 0.05
+        },
+        "in_laboratorio_ciencias": {
+          "suficiente": true,
+          "n_com": 450,
+          "n_sem": 428,
+          "pct_com": 51.3,
+          "media_com": 4.125,
+          "media_sem": 4.0,
+          "diff_bruta": 0.125,
+          "diff_equiparada_inse": 0.103
+        },
+        "in_quadra_esportes": {
+          "suficiente": true,
+          "n_com": 713,
+          "n_sem": 165,
+          "pct_com": 81.2,
+          "media_com": 4.081,
+          "media_sem": 3.989,
+          "diff_bruta": 0.092,
+          "diff_equiparada_inse": 0.047
+        },
+        "in_internet_alunos": {
+          "suficiente": true,
+          "n_com": 859,
+          "n_sem": 19,
+          "pct_com": 97.8,
+          "media_com": 4.067,
+          "media_sem": 3.93,
+          "diff_bruta": 0.137,
+          "diff_equiparada_inse": -0.014
+        },
+        "is_urbana": {
+          "suficiente": true,
+          "n_com": 739,
+          "n_sem": 139,
+          "pct_com": 84.2,
+          "media_com": 4.081,
+          "media_sem": 3.974,
+          "diff_bruta": 0.106,
+          "diff_equiparada_inse": 0.028
+        }
+      },
+      "redes_equiparadas": {
+        "Estadual": {
+          "n": 862,
+          "media_saeb": 4.059,
+          "mediana_saeb": 4.04,
+          "media_inse": 4.258
+        },
+        "Federal": {
+          "n": 7,
+          "media_saeb": 5.3,
+          "mediana_saeb": 4.96,
+          "media_inse": 4.956
+        },
+        "Municipal": {
+          "n": 9,
+          "media_saeb": 3.567,
+          "mediana_saeb": 3.48,
+          "media_inse": 4.247
+        }
+      },
+      "estadual_vs_municipal_equiparado": {
+        "n_com": 862,
+        "n_sem": 9,
+        "suficiente": false
+      }
+    }
+  },
+  "pergunta_5_rede_municipal_investimento_pares": {
+    "por_etapa_municipal": {
+      "anos_iniciais": {
+        "n_municipios_com_nota_municipal": 417,
+        "n_escolas_municipais_com_nota": 3486,
+        "investimento_por_aluno_descritivo": {
+          "n": 413,
+          "media": 12533.811,
+          "mediana": 12119.219,
+          "desvio_padrao": 2638.189,
+          "q1": 10994.572,
+          "q3": 13544.37,
+          "iqr": 2549.799,
+          "p10": 10081.637,
+          "p90": 15208.71,
+          "min": 1092.999,
+          "max": 28173.897
+        },
+        "correlacoes_municipais": {
+          "investimento_por_aluno_municipal": {
+            "n_municipios": 413,
+            "pearson_r": 0.0058,
+            "spearman_rho": 0.0442,
+            "spearman_p": 0.37055
+          },
+          "renda_per_capita_2022": {
+            "n_municipios": 417,
+            "pearson_r": 0.0657,
+            "spearman_rho": 0.1186,
+            "spearman_p": 0.01539
+          },
+          "esgotamento_adequado_pct_2022": {
+            "n_municipios": 417,
+            "pearson_r": -0.0994,
+            "spearman_rho": -0.0778,
+            "spearman_p": 0.11261
+          },
+          "pct_pop_urbana_2022": {
+            "n_municipios": 417,
+            "pearson_r": -0.0582,
+            "spearman_rho": -0.0377,
+            "spearman_p": 0.44318
+          }
+        }
+      },
+      "anos_finais": {
+        "n_municipios_com_nota_municipal": 416,
+        "n_escolas_municipais_com_nota": 2224,
+        "investimento_por_aluno_descritivo": {
+          "n": 412,
+          "media": 12531.254,
+          "mediana": 12112.575,
+          "desvio_padrao": 2640.884,
+          "q1": 10993.013,
+          "q3": 13500.644,
+          "iqr": 2507.631,
+          "p10": 10077.955,
+          "p90": 15211.799,
+          "min": 1092.999,
+          "max": 28173.897
+        },
+        "correlacoes_municipais": {
+          "investimento_por_aluno_municipal": {
+            "n_municipios": 412,
+            "pearson_r": -0.0488,
+            "spearman_rho": 0.0011,
+            "spearman_p": 0.98177
+          },
+          "renda_per_capita_2022": {
+            "n_municipios": 416,
+            "pearson_r": 0.0347,
+            "spearman_rho": 0.0969,
+            "spearman_p": 0.04837
+          },
+          "esgotamento_adequado_pct_2022": {
+            "n_municipios": 416,
+            "pearson_r": -0.0539,
+            "spearman_rho": -0.0407,
+            "spearman_p": 0.40779
+          },
+          "pct_pop_urbana_2022": {
+            "n_municipios": 416,
+            "pearson_r": -0.1019,
+            "spearman_rho": -0.0404,
+            "spearman_p": 0.41172
+          }
+        }
+      }
+    },
+    "pares_municipais": {
+      "anos_iniciais": [
+        {
+          "estrato_par": "Rural (<40%) | Renda ≤Mediana",
+          "n_municipios": 50,
+          "mediana_invest_aluno_brl": 12167.66,
+          "saeb_medio_inv_abaixo_mediana": 5.241,
+          "saeb_medio_inv_acima_mediana": 5.526,
+          "diff_saeb_alto_vs_baixo_inv": 0.285,
+          "spearman_inv_saeb_no_estrato": 0.274,
+          "media_esgotamento_pct": 12.1,
+          "media_renda_brl": 670.9
+        },
+        {
+          "estrato_par": "Interm. (40–70%) | Renda ≤Mediana",
+          "n_municipios": 130,
+          "mediana_invest_aluno_brl": 12041.31,
+          "saeb_medio_inv_abaixo_mediana": 5.414,
+          "saeb_medio_inv_acima_mediana": 5.59,
+          "diff_saeb_alto_vs_baixo_inv": 0.176,
+          "spearman_inv_saeb_no_estrato": 0.032,
+          "media_esgotamento_pct": 20.1,
+          "media_renda_brl": 694.4
+        },
+        {
+          "estrato_par": "Interm. (40–70%) | Renda >Mediana",
+          "n_municipios": 88,
+          "mediana_invest_aluno_brl": 12326.15,
+          "saeb_medio_inv_abaixo_mediana": 5.676,
+          "saeb_medio_inv_acima_mediana": 5.624,
+          "diff_saeb_alto_vs_baixo_inv": -0.052,
+          "spearman_inv_saeb_no_estrato": -0.019,
+          "media_esgotamento_pct": 24.5,
+          "media_renda_brl": 844.2
+        },
+        {
+          "estrato_par": "Urbano (≥70%) | Renda ≤Mediana",
+          "n_municipios": 27,
+          "mediana_invest_aluno_brl": 11906.25,
+          "saeb_medio_inv_abaixo_mediana": 5.64,
+          "saeb_medio_inv_acima_mediana": 5.436,
+          "diff_saeb_alto_vs_baixo_inv": -0.204,
+          "spearman_inv_saeb_no_estrato": -0.168,
+          "media_esgotamento_pct": 28.7,
+          "media_renda_brl": 698.8
+        },
+        {
+          "estrato_par": "Urbano (≥70%) | Renda >Mediana",
+          "n_municipios": 110,
+          "mediana_invest_aluno_brl": 12137.28,
+          "saeb_medio_inv_abaixo_mediana": 5.448,
+          "saeb_medio_inv_acima_mediana": 5.415,
+          "diff_saeb_alto_vs_baixo_inv": -0.033,
+          "spearman_inv_saeb_no_estrato": 0.038,
+          "media_esgotamento_pct": 57.7,
+          "media_renda_brl": 956.0
+        }
+      ],
+      "anos_finais": [
+        {
+          "estrato_par": "Rural (<40%) | Renda ≤Mediana",
+          "n_municipios": 50,
+          "mediana_invest_aluno_brl": 12167.66,
+          "saeb_medio_inv_abaixo_mediana": 4.526,
+          "saeb_medio_inv_acima_mediana": 4.634,
+          "diff_saeb_alto_vs_baixo_inv": 0.108,
+          "spearman_inv_saeb_no_estrato": 0.073,
+          "media_esgotamento_pct": 12.1,
+          "media_renda_brl": 670.9
+        },
+        {
+          "estrato_par": "Interm. (40–70%) | Renda ≤Mediana",
+          "n_municipios": 129,
+          "mediana_invest_aluno_brl": 12036.4,
+          "saeb_medio_inv_abaixo_mediana": 4.585,
+          "saeb_medio_inv_acima_mediana": 4.789,
+          "diff_saeb_alto_vs_baixo_inv": 0.203,
+          "spearman_inv_saeb_no_estrato": 0.165,
+          "media_esgotamento_pct": 20.2,
+          "media_renda_brl": 694.1
+        },
+        {
+          "estrato_par": "Interm. (40–70%) | Renda >Mediana",
+          "n_municipios": 88,
+          "mediana_invest_aluno_brl": 12326.15,
+          "saeb_medio_inv_abaixo_mediana": 4.788,
+          "saeb_medio_inv_acima_mediana": 4.644,
+          "diff_saeb_alto_vs_baixo_inv": -0.144,
+          "spearman_inv_saeb_no_estrato": -0.113,
+          "media_esgotamento_pct": 24.5,
+          "media_renda_brl": 844.2
+        },
+        {
+          "estrato_par": "Urbano (≥70%) | Renda ≤Mediana",
+          "n_municipios": 27,
+          "mediana_invest_aluno_brl": 11906.25,
+          "saeb_medio_inv_abaixo_mediana": 4.726,
+          "saeb_medio_inv_acima_mediana": 4.565,
+          "diff_saeb_alto_vs_baixo_inv": -0.162,
+          "spearman_inv_saeb_no_estrato": -0.228,
+          "media_esgotamento_pct": 28.7,
+          "media_renda_brl": 698.8
+        },
+        {
+          "estrato_par": "Urbano (≥70%) | Renda >Mediana",
+          "n_municipios": 110,
+          "mediana_invest_aluno_brl": 12137.28,
+          "saeb_medio_inv_abaixo_mediana": 4.665,
+          "saeb_medio_inv_acima_mediana": 4.567,
+          "diff_saeb_alto_vs_baixo_inv": -0.099,
+          "spearman_inv_saeb_no_estrato": -0.095,
+          "media_esgotamento_pct": 57.7,
+          "media_renda_brl": 956.0
+        }
+      ]
+    }
+  },
+  "pergunta_6_acima_do_esperado": {
+    "anos_iniciais": {
+      "n_escolas_modelo": 3235,
+      "r2": 0.1036,
+      "intercepto": 2.0412,
+      "coeficientes": {
+        "media_inse": 0.766,
+        "is_urbana": 0.065,
+        "rede_estadual": -0.8137
+      },
+      "rede_referencia": "Municipal",
+      "residuo_desvio_padrao": 0.716,
+      "residuo_p90_limiar_destaque": 0.923,
+      "qtd_escolas_acima_p90": 324,
+      "top_10_escolas_acima_esperado_min20_alunos_inse": [
+        {
+          "id_escola": "29314941",
+          "no_escola": "ESC LIBERALINO BARBOSA SOUTO",
+          "nome_municipio": "Una",
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.17,
+          "nota_saeb": 9.24,
+          "nota_saeb_esperada": 5.235,
+          "residuo_saeb": 4.005,
+          "ideb": 9.2
+        },
+        {
+          "id_escola": "29104025",
+          "no_escola": "ESCOLA MUNICIPAL PROFESSORA DENIVALDA BASTOS TELES",
+          "nome_municipio": "Itatim",
+          "regiao_intermediaria": "Santo Antônio de Jesus",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.32,
+          "nota_saeb": 8.64,
+          "nota_saeb_esperada": 5.415,
+          "residuo_saeb": 3.225,
+          "ideb": 8.6
+        },
+        {
+          "id_escola": "29427487",
+          "no_escola": "ESCOLA MUNICIPAL ANTONIA MATOS DE OLIVEIRA",
+          "nome_municipio": "Barreiras",
+          "regiao_intermediaria": "Barreiras",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.88,
+          "nota_saeb": 8.78,
+          "nota_saeb_esperada": 5.844,
+          "residuo_saeb": 2.936,
+          "ideb": 8.2
+        },
+        {
+          "id_escola": "29104238",
+          "no_escola": "ESCOLA MUNICIPAL PROFESSORA MARIA RAQUEL SAO JOSE DE ALMEIDA",
+          "nome_municipio": "Itatim",
+          "regiao_intermediaria": "Santo Antônio de Jesus",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.6,
+          "nota_saeb": 8.56,
+          "nota_saeb_esperada": 5.63,
+          "residuo_saeb": 2.93,
+          "ideb": 8.6
+        },
+        {
+          "id_escola": "29249287",
+          "no_escola": "ESC JOAO XXIII",
+          "nome_municipio": "Licínio de Almeida",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.09,
+          "nota_saeb": 8.09,
+          "nota_saeb_esperada": 5.174,
+          "residuo_saeb": 2.916,
+          "ideb": 8.1
+        },
+        {
+          "id_escola": "29167434",
+          "no_escola": "ESC CONS ANTONIO REBOUCAS",
+          "nome_municipio": "Maragogipe",
+          "regiao_intermediaria": "Santo Antônio de Jesus",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.18,
+          "nota_saeb": 8.03,
+          "nota_saeb_esperada": 5.308,
+          "residuo_saeb": 2.722,
+          "ideb": 8.0
+        },
+        {
+          "id_escola": "29470021",
+          "no_escola": "ESCOLA MUNICIPAL CELIA GOULART DE FREITAS",
+          "nome_municipio": "Mata de São João",
+          "regiao_intermediaria": "Salvador",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.51,
+          "nota_saeb": 8.11,
+          "nota_saeb_esperada": 5.561,
+          "residuo_saeb": 2.549,
+          "ideb": 8.1
+        },
+        {
+          "id_escola": "29127831",
+          "no_escola": "NEIEF COLEGIO MUNICIPAL JOSE CANDIDO DA SILVA - POLO EDUCACIONAL VI",
+          "nome_municipio": "Cícero Dantas",
+          "regiao_intermediaria": "Paulo Afonso",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.24,
+          "nota_saeb": 7.78,
+          "nota_saeb_esperada": 5.289,
+          "residuo_saeb": 2.491,
+          "ideb": 7.8
+        },
+        {
+          "id_escola": "29431638",
+          "no_escola": "ESCOLA MUNICIPAL RAIOS DE SOL",
+          "nome_municipio": "Malhada de Pedras",
+          "regiao_intermediaria": "Vitória da Conquista",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.54,
+          "nota_saeb": 8.02,
+          "nota_saeb_esperada": 5.584,
+          "residuo_saeb": 2.436,
+          "ideb": 8.0
+        },
+        {
+          "id_escola": "29250536",
+          "no_escola": "ESCOLA MUNICIPAL OTAVIO DA ROCHA PRATES",
+          "nome_municipio": "Mortugaba",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 3.95,
+          "nota_saeb": 7.42,
+          "nota_saeb_esperada": 5.067,
+          "residuo_saeb": 2.353,
+          "ideb": 7.4
+        }
+      ],
+      "top_10_municipios_acima_esperado": {
+        "criterio_min_escolas": 5,
+        "municipios": [
+          {
+            "cod_municipio": "2921807",
+            "nome_municipio": "Mortugaba",
+            "regiao_intermediaria": "Guanambi",
+            "n_escolas": 5,
+            "media_saeb": 7.314,
+            "media_esperada": 5.44,
+            "residuo_medio": 1.874,
+            "media_inse": 4.386
+          },
+          {
+            "cod_municipio": "2925931",
+            "nome_municipio": "Quixabeira",
+            "regiao_intermediaria": "Feira de Santana",
+            "n_escolas": 6,
+            "media_saeb": 7.017,
+            "media_esperada": 5.545,
+            "residuo_medio": 1.472,
+            "media_inse": 4.532
+          },
+          {
+            "cod_municipio": "2920601",
+            "nome_municipio": "Maragogipe",
+            "regiao_intermediaria": "Santo Antônio de Jesus",
+            "n_escolas": 12,
+            "media_saeb": 6.63,
+            "media_esperada": 5.232,
+            "residuo_medio": 1.398,
+            "media_inse": 4.122
+          },
+          {
+            "cod_municipio": "2921005",
+            "nome_municipio": "Mata de São João",
+            "regiao_intermediaria": "Salvador",
+            "n_escolas": 24,
+            "media_saeb": 7.032,
+            "media_esperada": 5.641,
+            "residuo_medio": 1.392,
+            "media_inse": 4.625
+          },
+          {
+            "cod_municipio": "2900207",
+            "nome_municipio": "Abaré",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 7,
+            "media_saeb": 6.636,
+            "media_esperada": 5.248,
+            "residuo_medio": 1.388,
+            "media_inse": 4.15
+          },
+          {
+            "cod_municipio": "2926608",
+            "nome_municipio": "Ribeira do Pombal",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 18,
+            "media_saeb": 6.614,
+            "media_esperada": 5.363,
+            "residuo_medio": 1.251,
+            "media_inse": 4.304
+          },
+          {
+            "cod_municipio": "2900355",
+            "nome_municipio": "Adustina",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 6,
+            "media_saeb": 6.385,
+            "media_esperada": 5.151,
+            "residuo_medio": 1.234,
+            "media_inse": 4.032
+          },
+          {
+            "cod_municipio": "2912509",
+            "nome_municipio": "Ibipitanga",
+            "regiao_intermediaria": "Guanambi",
+            "n_escolas": 7,
+            "media_saeb": 6.749,
+            "media_esperada": 5.574,
+            "residuo_medio": 1.175,
+            "media_inse": 4.576
+          },
+          {
+            "cod_municipio": "2932507",
+            "nome_municipio": "Una",
+            "regiao_intermediaria": "Ilhéus - Itabuna",
+            "n_escolas": 7,
+            "media_saeb": 6.459,
+            "media_esperada": 5.481,
+            "residuo_medio": 0.978,
+            "media_inse": 4.454
+          },
+          {
+            "cod_municipio": "2903235",
+            "nome_municipio": "Barro Alto",
+            "regiao_intermediaria": "Irecê",
+            "n_escolas": 6,
+            "media_saeb": 6.312,
+            "media_esperada": 5.376,
+            "residuo_medio": 0.935,
+            "media_inse": 4.312
+          }
+        ]
+      }
+    },
+    "anos_finais": {
+      "n_escolas_modelo": 2332,
+      "r2": 0.1323,
+      "intercepto": 1.5141,
+      "coeficientes": {
+        "media_inse": 0.7108,
+        "is_urbana": -0.0266,
+        "rede_estadual": -0.4152
+      },
+      "rede_referencia": "Municipal",
+      "residuo_desvio_padrao": 0.572,
+      "residuo_p90_limiar_destaque": 0.731,
+      "qtd_escolas_acima_p90": 234,
+      "top_10_escolas_acima_esperado_min20_alunos_inse": [
+        {
+          "id_escola": "29314941",
+          "no_escola": "ESC LIBERALINO BARBOSA SOUTO",
+          "nome_municipio": "Una",
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.17,
+          "nota_saeb": 7.64,
+          "nota_saeb_esperada": 4.478,
+          "residuo_saeb": 3.162,
+          "ideb": 7.0
+        },
+        {
+          "id_escola": "29249260",
+          "no_escola": "COLEGIO MUNICIPAL PADRE ANCHIETA",
+          "nome_municipio": "Licínio de Almeida",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.61,
+          "nota_saeb": 7.33,
+          "nota_saeb_esperada": 4.791,
+          "residuo_saeb": 2.539,
+          "ideb": 7.3
+        },
+        {
+          "id_escola": "29125600",
+          "no_escola": "COLEGIO MUNICIPAL DE ADUSTINA",
+          "nome_municipio": "Adustina",
+          "regiao_intermediaria": "Paulo Afonso",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.0,
+          "nota_saeb": 6.69,
+          "nota_saeb_esperada": 4.331,
+          "residuo_saeb": 2.359,
+          "ideb": 6.2
+        },
+        {
+          "id_escola": "29444772",
+          "no_escola": "ESCOLA MUNICIPAL LEONEL PEREIRA II",
+          "nome_municipio": "Tremedal",
+          "regiao_intermediaria": "Vitória da Conquista",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.15,
+          "nota_saeb": 6.67,
+          "nota_saeb_esperada": 4.464,
+          "residuo_saeb": 2.206,
+          "ideb": 6.3
+        },
+        {
+          "id_escola": "29277787",
+          "no_escola": "COLEGIO DA POLICIA MILITAR ERALDO TINOCO",
+          "nome_municipio": "Vitória da Conquista",
+          "regiao_intermediaria": "Vitória da Conquista",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 5.45,
+          "nota_saeb": 7.02,
+          "nota_saeb_esperada": 4.946,
+          "residuo_saeb": 2.074,
+          "ideb": 6.8
+        },
+        {
+          "id_escola": "29125731",
+          "no_escola": "ESC MUNICIPAL NOSSA SENHORA DA CONCEICAO",
+          "nome_municipio": "Adustina",
+          "regiao_intermediaria": "Paulo Afonso",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.08,
+          "nota_saeb": 6.47,
+          "nota_saeb_esperada": 4.414,
+          "residuo_saeb": 2.056,
+          "ideb": 6.0
+        },
+        {
+          "id_escola": "29248523",
+          "no_escola": "COLEGIO MUNICIPAL JOAO PAULO II",
+          "nome_municipio": "Licínio de Almeida",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 4.63,
+          "nota_saeb": 6.83,
+          "nota_saeb_esperada": 4.805,
+          "residuo_saeb": 2.025,
+          "ideb": 6.8
+        },
+        {
+          "id_escola": "29249007",
+          "no_escola": "ESCOLA MUNICIPAL PINGO DE GENTE",
+          "nome_municipio": "Licínio de Almeida",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 5.17,
+          "nota_saeb": 7.08,
+          "nota_saeb_esperada": 5.162,
+          "residuo_saeb": 1.918,
+          "ideb": 7.1
+        },
+        {
+          "id_escola": "29133211",
+          "no_escola": "ESCOLA MUNICIPAL EDNALDO RIBEIRO SALES",
+          "nome_municipio": "Ribeira do Pombal",
+          "regiao_intermediaria": "Paulo Afonso",
+          "rede": "Municipal",
+          "localizacao": "Rural",
+          "media_inse": 3.98,
+          "nota_saeb": 6.24,
+          "nota_saeb_esperada": 4.343,
+          "residuo_saeb": 1.897,
+          "ideb": 6.2
+        },
+        {
+          "id_escola": "29261597",
+          "no_escola": "CENTRO EDUCACIONAL DE TEMPO INTEGRAL RUI BARBOSA",
+          "nome_municipio": "Malhada de Pedras",
+          "regiao_intermediaria": "Vitória da Conquista",
+          "rede": "Municipal",
+          "localizacao": "Urbana",
+          "media_inse": 4.57,
+          "nota_saeb": 6.63,
+          "nota_saeb_esperada": 4.736,
+          "residuo_saeb": 1.894,
+          "ideb": 6.6
+        }
+      ],
+      "top_10_municipios_acima_esperado": {
+        "criterio_min_escolas": 3,
+        "municipios": [
+          {
+            "cod_municipio": "2919405",
+            "nome_municipio": "Licínio de Almeida",
+            "regiao_intermediaria": "Guanambi",
+            "n_escolas": 4,
+            "media_saeb": 6.828,
+            "media_esperada": 4.861,
+            "residuo_medio": 1.966,
+            "media_inse": 4.728
+          },
+          {
+            "cod_municipio": "2900355",
+            "nome_municipio": "Adustina",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 3,
+            "media_saeb": 6.123,
+            "media_esperada": 4.327,
+            "residuo_medio": 1.796,
+            "media_inse": 3.97
+          },
+          {
+            "cod_municipio": "2917409",
+            "nome_municipio": "Jacaraci",
+            "regiao_intermediaria": "Guanambi",
+            "n_escolas": 4,
+            "media_saeb": 6.09,
+            "media_esperada": 4.802,
+            "residuo_medio": 1.288,
+            "media_inse": 4.645
+          },
+          {
+            "cod_municipio": "2926608",
+            "nome_municipio": "Ribeira do Pombal",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 12,
+            "media_saeb": 5.752,
+            "media_esperada": 4.564,
+            "residuo_medio": 1.188,
+            "media_inse": 4.297
+          },
+          {
+            "cod_municipio": "2931806",
+            "nome_municipio": "Tremedal",
+            "regiao_intermediaria": "Vitória da Conquista",
+            "n_escolas": 4,
+            "media_saeb": 5.745,
+            "media_esperada": 4.571,
+            "residuo_medio": 1.174,
+            "media_inse": 4.31
+          },
+          {
+            "cod_municipio": "2932507",
+            "nome_municipio": "Una",
+            "regiao_intermediaria": "Ilhéus - Itabuna",
+            "n_escolas": 3,
+            "media_saeb": 5.627,
+            "media_esperada": 4.552,
+            "residuo_medio": 1.074,
+            "media_inse": 4.287
+          },
+          {
+            "cod_municipio": "2911402",
+            "nome_municipio": "Glória",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 4,
+            "media_saeb": 5.548,
+            "media_esperada": 4.498,
+            "residuo_medio": 1.049,
+            "media_inse": 4.208
+          },
+          {
+            "cod_municipio": "2926905",
+            "nome_municipio": "Rio do Pires",
+            "regiao_intermediaria": "Vitória da Conquista",
+            "n_escolas": 4,
+            "media_saeb": 5.475,
+            "media_esperada": 4.485,
+            "residuo_medio": 0.99,
+            "media_inse": 4.345
+          },
+          {
+            "cod_municipio": "2923035",
+            "nome_municipio": "Novo Horizonte",
+            "regiao_intermediaria": "Feira de Santana",
+            "n_escolas": 4,
+            "media_saeb": 5.875,
+            "media_esperada": 4.918,
+            "residuo_medio": 0.957,
+            "media_inse": 4.797
+          },
+          {
+            "cod_municipio": "2926806",
+            "nome_municipio": "Rio do Antônio",
+            "regiao_intermediaria": "Guanambi",
+            "n_escolas": 3,
+            "media_saeb": 5.803,
+            "media_esperada": 4.882,
+            "residuo_medio": 0.921,
+            "media_inse": 4.763
+          }
+        ]
+      }
+    },
+    "ensino_medio": {
+      "n_escolas_modelo": 878,
+      "r2": 0.1669,
+      "intercepto": 2.0184,
+      "coeficientes": {
+        "media_inse": 0.4801,
+        "is_urbana": -0.0039,
+        "rede_federal": 0.9053,
+        "rede_municipal": -0.4895
+      },
+      "rede_referencia": "Estadual",
+      "residuo_desvio_padrao": 0.407,
+      "residuo_p90_limiar_destaque": 0.495,
+      "qtd_escolas_acima_p90": 88,
+      "top_10_escolas_acima_esperado_min20_alunos_inse": [
+        {
+          "id_escola": "29240530",
+          "no_escola": "COLEGIO ESTADUAL DO CAMPO DE IBIAJARA TEMPO INTEGRAL DISTRITO DE IBIAJARA",
+          "nome_municipio": "Rio do Pires",
+          "regiao_intermediaria": "Vitória da Conquista",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 3.92,
+          "nota_saeb": 5.3,
+          "nota_saeb_esperada": 3.896,
+          "residuo_saeb": 1.404,
+          "ideb": 5.2
+        },
+        {
+          "id_escola": "29474892",
+          "no_escola": "COLEGIO ESTADUAL EVERTON OLIVEIRA DE SANTANA DISTRITO FAVELANDIA",
+          "nome_municipio": "Bom Jesus da Lapa",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 3.85,
+          "nota_saeb": 5.24,
+          "nota_saeb_esperada": 3.863,
+          "residuo_saeb": 1.377,
+          "ideb": 5.1
+        },
+        {
+          "id_escola": "29153190",
+          "no_escola": "COLEGIO ESTADUAL DE TEMPO INTEGRAL EUDOXIA MARIA",
+          "nome_municipio": "Crisópolis",
+          "regiao_intermediaria": "Salvador",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 4.0,
+          "nota_saeb": 5.2,
+          "nota_saeb_esperada": 3.935,
+          "residuo_saeb": 1.265,
+          "ideb": 5.2
+        },
+        {
+          "id_escola": "29384389",
+          "no_escola": "COLEGIO ESTADUAL DO CAMPO DE TEMPO INTEGRAL DE BOTUPORA",
+          "nome_municipio": "Botuporã",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 4.06,
+          "nota_saeb": 5.22,
+          "nota_saeb_esperada": 3.964,
+          "residuo_saeb": 1.256,
+          "ideb": 5.2
+        },
+        {
+          "id_escola": "29182395",
+          "no_escola": "COLEGIO MILITAR DE SALVADOR",
+          "nome_municipio": "Salvador",
+          "regiao_intermediaria": "Salvador",
+          "rede": "Federal",
+          "localizacao": "Urbana",
+          "media_inse": 6.15,
+          "nota_saeb": 7.0,
+          "nota_saeb_esperada": 5.872,
+          "residuo_saeb": 1.128,
+          "ideb": 6.4
+        },
+        {
+          "id_escola": "29328349",
+          "no_escola": "COLEGIO DA POLICIA MILITAR ANISIO TEIXEIRA TEMPO INTEGRAL",
+          "nome_municipio": "Teixeira de Freitas",
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 5.48,
+          "nota_saeb": 5.72,
+          "nota_saeb_esperada": 4.645,
+          "residuo_saeb": 1.075,
+          "ideb": 5.7
+        },
+        {
+          "id_escola": "29297974",
+          "no_escola": "CENTRO EDUCACIONAL MONTEIRO LOBATO TEMPO INTEGRAL",
+          "nome_municipio": "Firmino Alves",
+          "regiao_intermediaria": "Ilhéus - Itabuna",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 3.94,
+          "nota_saeb": 4.98,
+          "nota_saeb_esperada": 3.906,
+          "residuo_saeb": 1.074,
+          "ideb": 5.0
+        },
+        {
+          "id_escola": "29261953",
+          "no_escola": "COLEGIO ESTADUAL DE TEMPO INTEGRAL DE PIRIPA",
+          "nome_municipio": "Piripá",
+          "regiao_intermediaria": "Vitória da Conquista",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 4.1,
+          "nota_saeb": 5.02,
+          "nota_saeb_esperada": 3.983,
+          "residuo_saeb": 1.037,
+          "ideb": 5.0
+        },
+        {
+          "id_escola": "29335132",
+          "no_escola": "COLEGIO ESTADUAL ZULEIDE FREIRE DE ABREU TEMPO INTEGRAL",
+          "nome_municipio": "Jacaraci",
+          "regiao_intermediaria": "Guanambi",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 4.35,
+          "nota_saeb": 5.14,
+          "nota_saeb_esperada": 4.103,
+          "residuo_saeb": 1.037,
+          "ideb": 5.0
+        },
+        {
+          "id_escola": "29434530",
+          "no_escola": "COLEGIO ESTADUAL DE TEMPO INTEGRAL JOSE DANTAS DE SOUZA",
+          "nome_municipio": "Heliópolis",
+          "regiao_intermediaria": "Paulo Afonso",
+          "rede": "Estadual",
+          "localizacao": "Urbana",
+          "media_inse": 3.87,
+          "nota_saeb": 4.9,
+          "nota_saeb_esperada": 3.872,
+          "residuo_saeb": 1.028,
+          "ideb": 4.8
+        }
+      ],
+      "top_10_municipios_acima_esperado": {
+        "criterio_min_escolas": 2,
+        "municipios": [
+          {
+            "cod_municipio": "2926905",
+            "nome_municipio": "Rio do Pires",
+            "regiao_intermediaria": "Vitória da Conquista",
+            "n_escolas": 2,
+            "media_saeb": 4.89,
+            "media_esperada": 4.014,
+            "residuo_medio": 0.876,
+            "media_inse": 4.165
+          },
+          {
+            "cod_municipio": "2901304",
+            "nome_municipio": "Andaraí",
+            "regiao_intermediaria": "Feira de Santana",
+            "n_escolas": 2,
+            "media_saeb": 4.54,
+            "media_esperada": 3.874,
+            "residuo_medio": 0.666,
+            "media_inse": 3.87
+          },
+          {
+            "cod_municipio": "2926806",
+            "nome_municipio": "Rio do Antônio",
+            "regiao_intermediaria": "Guanambi",
+            "n_escolas": 2,
+            "media_saeb": 4.635,
+            "media_esperada": 3.994,
+            "residuo_medio": 0.641,
+            "media_inse": 4.12
+          },
+          {
+            "cod_municipio": "2901205",
+            "nome_municipio": "Anagé",
+            "regiao_intermediaria": "Vitória da Conquista",
+            "n_escolas": 2,
+            "media_saeb": 4.48,
+            "media_esperada": 3.937,
+            "residuo_medio": 0.543,
+            "media_inse": 4.0
+          },
+          {
+            "cod_municipio": "2926301",
+            "nome_municipio": "Riachão do Jacuípe",
+            "regiao_intermediaria": "Feira de Santana",
+            "n_escolas": 4,
+            "media_saeb": 4.552,
+            "media_esperada": 4.035,
+            "residuo_medio": 0.517,
+            "media_inse": 4.205
+          },
+          {
+            "cod_municipio": "2927101",
+            "nome_municipio": "Rodelas",
+            "regiao_intermediaria": "Paulo Afonso",
+            "n_escolas": 2,
+            "media_saeb": 4.75,
+            "media_esperada": 4.261,
+            "residuo_medio": 0.489,
+            "media_inse": 4.675
+          },
+          {
+            "cod_municipio": "2910404",
+            "nome_municipio": "Encruzilhada",
+            "regiao_intermediaria": "Vitória da Conquista",
+            "n_escolas": 2,
+            "media_saeb": 4.49,
+            "media_esperada": 4.076,
+            "residuo_medio": 0.414,
+            "media_inse": 4.29
+          },
+          {
+            "cod_municipio": "2913002",
+            "nome_municipio": "Ibitiara",
+            "regiao_intermediaria": "Feira de Santana",
+            "n_escolas": 2,
+            "media_saeb": 4.515,
+            "media_esperada": 4.107,
+            "residuo_medio": 0.408,
+            "media_inse": 4.355
+          },
+          {
+            "cod_municipio": "2931350",
+            "nome_municipio": "Teixeira de Freitas",
+            "regiao_intermediaria": "Ilhéus - Itabuna",
+            "n_escolas": 7,
+            "media_saeb": 4.633,
+            "media_esperada": 4.23,
+            "residuo_medio": 0.403,
+            "media_inse": 4.616
+          },
+          {
+            "cod_municipio": "2921203",
+            "nome_municipio": "Miguel Calmon",
+            "regiao_intermediaria": "Feira de Santana",
+            "n_escolas": 2,
+            "media_saeb": 4.42,
+            "media_esperada": 4.019,
+            "residuo_medio": 0.401,
+            "media_inse": 4.175
+          }
+        ]
+      }
+    }
+  }
+}

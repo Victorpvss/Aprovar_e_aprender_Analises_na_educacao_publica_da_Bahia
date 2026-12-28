@@ -238,3 +238,45 @@ git push origin main
 - **Teste 1 (`tests/test_transformacoes.py`):** 18/18 PASSED.
 - **Teste 2 (`tests/test_qualidade_dados.py`):** 8/8 verificações PASSED sobre as tabelas Delta reais no Databricks (0 falhas).
 - **Consolidado:** `19 passed in 22.80s`.
+
+---
+
+## Fase 5 — Análise Estatística e Gráficos
+
+**Data:** 27/12/2026 (23:40–23:47 BRT / 28/12/2026 02:40–02:47 UTC)
+
+### Decisões técnicas e metodológicas
+- Instalados `matplotlib 3.11.2`, `seaborn 0.13.2`, `scipy 1.18.1` e `scikit-learn 1.10.0` (registrados em `requirements.txt`).
+- Implementado `src/analise/executar_analise.py` lendo diretamente da camada Gold (`workspace.edu_ba_gold`) e persistindo também a tabela analítica `workspace.edu_ba_gold.analise_residuos_escolas_2025` (6.445 linhas) para uso posterior no Dashboard (Fase 7).
+- Todas as 6 perguntas foram analisadas separadamente por etapa (`anos_iniciais`, `anos_finais`, `ensino_medio`), seguindo todas as salvaguardas metodológicas da SPEC:
+  - Aprovação × Saeb (nunca Aprovação × Ideb);
+  - Infraestrutura, água/saneamento escolar, localização e rede equiparados em quartis de INSE 2023;
+  - Investimento municipal por aluno (SICONFI 2024) cruzado exclusivamente com a rede municipal nos Anos Iniciais e Anos Finais (Ensino Médio estadual excluído) e comparado entre pares de perfil urbano/rural e renda semelhantes para prevenir falácia ecológica;
+  - Regressão linear simples (`nota_saeb ~ media_inse + is_urbana + rede`) destacando apenas resíduos positivos (zero ranking de "piores escolas");
+  - Declaração explícita de defasagem temporal (2022/2023/2024/2025) e percentual de escolas ativas sem nota divulgada (57,44% AI, 21,55% AF, 11,40% EM).
+
+### Principais achados reais registrados (`docs/analise_resultados.md` e `docs/resultados_analise.json`)
+- **P1:** Médias Saeb 2025 = `5,48` (AI, `n=3.503`), `4,61` (AF, `n=2.411`), `4,02` (EM, `n=1.034`). Regiões de *Guanambi* e *Vitória da Conquista* lideram nas 3 etapas; *Salvador* fica em 4º nos Anos Iniciais (`5,57`) mas cai para 10º nos Anos Finais (`4,42`).
+- **P2 (Aprovação × Saeb):** correlação fraca nas 3 etapas (`Pearson r = 0,28` AI, `0,20` AF, `0,20` EM). Mais de 40% das escolas com aprovação ≥ 95% ficam abaixo da mediana estadual do Saeb (`41,9%` AI, `40,4%` AF, `44,0%` EM).
+- **P3 (Mesmo INSE):** amplitude P90−P10 dentro do Nível III de INSE é de `1,88` ponto em AI (`n=1.489`), `1,42` em AF (`n=1.246`) e `1,03` em EM (`n=596`).
+- **P4 (Equiparado por INSE):** nos Anos Iniciais destacam-se água potável (`+0,13`), localização urbana (`+0,11`, metade do efeito bruto `+0,24`), biblioteca (`+0,09`) e quadra (`+0,08`); nos Anos Finais escolas estaduais ficam `-0,40` ponto abaixo das municipais mesmo equiparadas por INSE; no Ensino Médio destaca-se laboratório de ciências (`+0,10`).
+- **P5 (Rede municipal e pares):** investimento mediano = `R\$ 12.119/aluno/ano` (`n=413`). Correlação bruta estadual próxima de zero (`ρ = 0,04` AI; `0,00` AF), mas **entre municípios rurais/intermediários de menor renda**, maior investimento por aluno está associado a `+0,18` a `+0,29` ponto no Saeb!
+- **P6 (Acima do esperado):** $R^2$ entre `0,10` e `0,17`; destaques consistentes em municípios como *Licínio de Almeida*, *Mortugaba*, *Adustina*, *Ribeira do Pombal*, *Mata de São João*, *Una*, *Rio do Pires* e colégios estaduais de Tempo Integral no Ensino Médio.
+
+### Ajustes feitos após revisão visual dos gráficos
+1. **Caractere `¿` na API do IBGE (`Ilhéus ¿ Itabuna`):** normalizado para `Ilhéus - Itabuna` em `executar_analise.py`.
+2. **Desalinhamento no Gráfico 4 (`sharey=True`):** como 100% das escolas avaliadas do Ensino Médio têm água potável (`n_sem = 0`), o eixo Y havia ficado com 7 itens no EM vs 8 em AI/AF. Corrigido mantendo todos os 8 fatores alinhados nos 3 painéis com anotação explícita `100% com item (n_sem=0)`.
+3. **Agrupamento de rótulo no Gráfico 5:** `perfil_urbano_rural.str.split(" ").str[0]` havia unido `"Predominantemente Urbano"` e `"Predominantemente Rural"` sob o mesmo prefixo `"Predominantemente"`. Substituído por mapeamento explícito (`Rural (<40%)`, `Interm. (40–70%)`, `Urbano (≥70%)`), revelando o contraste positivo do investimento nos estratos rurais/intermediários de menor renda.
+
+### Artefatos gerados
+- `src/analise/executar_analise.py`
+- `docs/analise_resultados.md` e `docs/resultados_analise.json`
+- 6 gráficos em `docs/imagens/`: `01_desempenho_regioes_intermediarias.png` a `06_acima_do_esperado_residuos.png`
+- Tabela Delta `workspace.edu_ba_gold.analise_residuos_escolas_2025` (6.445 linhas)
+
+### Comandos executados
+```powershell
+git push origin main
+.\.venv\Scripts\python.exe -m pip install -q matplotlib seaborn scipy scikit-learn
+.\.venv\Scripts\python.exe -u src\analise\executar_analise.py
+```

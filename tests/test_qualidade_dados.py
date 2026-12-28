@@ -14,7 +14,17 @@ from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+def _resolver_repo_root() -> Path:
+    if "__file__" in globals():
+        return Path(__file__).resolve().parents[1]
+    cwd = Path.cwd().resolve()
+    for candidato in (cwd, *cwd.parents):
+        if (candidato / "src").is_dir():
+            return candidato
+    return cwd
+
+
+REPO_ROOT = _resolver_repo_root()
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -160,7 +170,7 @@ def main() -> None:
     parser.add_argument("--catalog", default="workspace")
     parser.add_argument("--schema-silver", default="edu_ba_silver")
     parser.add_argument("--schema-gold", default="edu_ba_gold")
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
 
     spark = get_spark()
     executar_auditoria_qualidade(spark, args.catalog, args.schema_silver, args.schema_gold)

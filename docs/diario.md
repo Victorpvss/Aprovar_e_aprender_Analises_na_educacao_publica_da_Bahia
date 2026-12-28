@@ -280,3 +280,35 @@ git push origin main
 .\.venv\Scripts\python.exe -m pip install -q matplotlib seaborn scipy scikit-learn
 .\.venv\Scripts\python.exe -u src\analise\executar_analise.py
 ```
+
+---
+
+## Fase 6 — Orquestração (Databricks Declarative Automation Bundle)
+
+**Data:** 27/12/2026 (23:50–23:59 BRT / 28/12/2026 02:50–02:59 UTC)
+
+### Decisões técnicas
+- Criado o Job declarativo `resources/educacao_bahia_job.yml` (`pipeline_educacao_bahia`) utilizando compute **Serverless (`environment_version: "4"`)**, com DAG encadeado:
+  `bronze` → `silver` → `gold` → `test_qualidade`
+- Configurada a diretiva `sync.exclude` em `databricks.yml` para excluir `data/**`, `.venv/**`, `.pytest_cache/**`, `docs/imagens/**` e `**/__pycache__/**`, mantendo o deploy enxuto (apenas 21 arquivos de código sincronizados).
+- A tarefa final `test_qualidade` executa `tests/test_qualidade_dados.py` diretamente sobre `workspace.edu_ba_silver` e `workspace.edu_ba_gold`, funcionando como porta de segurança que falha o Job caso qualquer regra de completude, unicidade, integridade referencial, escopo ou sanidade numérica quebre.
+
+### Erros encontrados e soluções
+1. **`NameError: name '__file__' is not defined` na primeira execução do Job Serverless (`run 43830728599478`):** no Databricks Serverless, tarefas `spark_python_task` executam o script via `exec(compile(...))` dentro de um ipykernel, onde a variável global `__file__` não existe.
+   - **Solução:** adicionada a função `_resolver_repo_root()` (com fallback via `Path.cwd()` subindo até localizar o diretório `src/`) e substituído `parser.parse_args()` por `parser.parse_known_args()` nos 4 scripts do Job (`carregar_bronze.py`, `processar_silver.py`, `construir_gold.py` e `test_qualidade_dados.py`).
+
+### Execução validada no Databricks Serverless
+- **Bundle validate:** `Validation OK!`
+- **Bundle deploy:** `Current Deployment Version: 1130893445008104` (Job ID `622294993383352`).
+- **Bundle run (`run 112744999769490`):** **`TERMINATED SUCCESS`** em **5m25s** com todas as 4 tarefas verdes:
+  - `bronze` ✅ (12 tabelas Delta carregadas do Volume `landing`)
+  - `silver` ✅ (9 tabelas Delta limpas e reconciliadas em 47,2s)
+  - `gold` ✅ (`dim_municipio`, `dim_escola`, `fato_desempenho`, `agg_regiao` e `auditoria_cobertura_gold`)
+  - `test_qualidade` ✅ (`Todas as 8 verificações de qualidade de dados passaram (0 falhas)!`)
+
+### Comandos executados
+```powershell
+databricks bundle validate
+databricks bundle deploy
+databricks bundle run pipeline_educacao_bahia
+```

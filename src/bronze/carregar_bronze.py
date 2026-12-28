@@ -12,8 +12,18 @@ from pathlib import Path
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
-# Garante import de src.common tanto rodando local quanto em Databricks Jobs
-REPO_ROOT = Path(__file__).resolve().parents[2]
+# Garante import de src.common tanto rodando local quanto em Databricks Serverless Jobs (onde __file__ pode não existir)
+def _resolver_repo_root() -> Path:
+    if "__file__" in globals():
+        return Path(__file__).resolve().parents[2]
+    cwd = Path.cwd().resolve()
+    for candidato in (cwd, *cwd.parents):
+        if (candidato / "src").is_dir():
+            return candidato
+    return cwd
+
+
+REPO_ROOT = _resolver_repo_root()
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -274,7 +284,7 @@ def main() -> None:
     parser.add_argument("--catalog", default="workspace")
     parser.add_argument("--schema-bronze", default="edu_ba_bronze")
     parser.add_argument("--volume-root", default="/Volumes/workspace/edu_ba_bronze/landing")
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
 
     resultados = executar_bronze(args.catalog, args.schema_bronze, args.volume_root)
 

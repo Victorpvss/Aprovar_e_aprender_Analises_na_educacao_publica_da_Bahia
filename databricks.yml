@@ -4,6 +4,14 @@ bundle:
 include:
   - resources/*.yml
 
+sync:
+  exclude:
+    - data/**
+    - .venv/**
+    - .pytest_cache/**
+    - docs/imagens/**
+    - "**/__pycache__/**"
+
 variables:
   catalog:
     description: Catálogo Unity Catalog usado pelo projeto
@@ -17,6 +25,9 @@ variables:
   schema_gold:
     description: Schema da camada Gold
     default: edu_ba_gold
+  volume_root:
+    description: Caminho raiz do Volume landing no Unity Catalog
+    default: /Volumes/workspace/edu_ba_bronze/landing
 
 targets:
   dev:

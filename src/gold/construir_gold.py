@@ -12,7 +12,17 @@ from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+def _resolver_repo_root() -> Path:
+    if "__file__" in globals():
+        return Path(__file__).resolve().parents[2]
+    cwd = Path.cwd().resolve()
+    for candidato in (cwd, *cwd.parents):
+        if (candidato / "src").is_dir():
+            return candidato
+    return cwd
+
+
+REPO_ROOT = _resolver_repo_root()
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -399,7 +409,7 @@ def main() -> None:
     parser.add_argument("--catalog", default="workspace")
     parser.add_argument("--schema-silver", default="edu_ba_silver")
     parser.add_argument("--schema-gold", default="edu_ba_gold")
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
 
     resumo = executar_gold(args.catalog, args.schema_silver, args.schema_gold)
     resumo_dir = REPO_ROOT / "data" / "raw"

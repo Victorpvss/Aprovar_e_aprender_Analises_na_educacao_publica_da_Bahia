@@ -1,0 +1,73 @@
+resources:
+  jobs:
+    pipeline_educacao_bahia:
+      name: "[${bundle.target}] Educacao Publica Bahia — Bronze -> Silver -> Gold -> Qualidade"
+      description: >
+        Pipeline medalhão completo da educação pública da Bahia (Ideb/Saeb 2025,
+        Censo Escolar 2025, INSE 2023, IBGE 2022 e SICONFI 2024) com porta de
+        qualidade automatizada ao final.
+      max_concurrent_runs: 1
+
+      environments:
+        - environment_key: default_serverless
+          spec:
+            environment_version: "4"
+
+      tasks:
+        - task_key: bronze
+          description: "Carrega as 12 fontes brutas do Volume landing em workspace.edu_ba_bronze"
+          environment_key: default_serverless
+          spark_python_task:
+            python_file: ../src/bronze/carregar_bronze.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema-bronze"
+              - "${var.schema_bronze}"
+              - "--volume-root"
+              - "${var.volume_root}"
+
+        - task_key: silver
+          description: "Limpeza, tipagem, filtros (BA + rede pública), chaves 6<->7 dígitos e reconciliação"
+          depends_on:
+            - task_key: bronze
+          environment_key: default_serverless
+          spark_python_task:
+            python_file: ../src/silver/processar_silver.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema-bronze"
+              - "${var.schema_bronze}"
+              - "--schema-silver"
+              - "${var.schema_silver}"
+
+        - task_key: gold
+          description: "Constrói dim_municipio, dim_escola, fato_desempenho, agg_regiao e auditoria de cobertura"
+          depends_on:
+            - task_key: silver
+          environment_key: default_serverless
+          spark_python_task:
+            python_file: ../src/gold/construir_gold.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema-silver"
+              - "${var.schema_silver}"
+              - "--schema-gold"
+              - "${var.schema_gold}"
+
+        - task_key: test_qualidade
+          description: "Porta de segurança (Teste 2): valida completude, unicidade, integridade, escopo e sanidade"
+          depends_on:
+            - task_key: gold
+          environment_key: default_serverless
+          spark_python_task:
+            python_file: ../tests/test_qualidade_dados.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema-silver"
+              - "${var.schema_silver}"
+              - "--schema-gold"
+              - "${var.schema_gold}"

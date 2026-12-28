@@ -199,3 +199,42 @@ git push origin main
 
 ### Erros encontrados e soluções
 - Nenhum erro na execução da Silver; adicionado `pyproject.toml` com `pythonpath = ["."]` para que `pytest` localize `src/` automaticamente sem variáveis de ambiente manuais.
+
+---
+
+## Fase 4 — Gold e Teste 2 (`test_qualidade_dados.py`)
+
+**Data:** 27/12/2026 (23:31–23:38 BRT / 28/12/2026 02:31–02:38 UTC)
+
+### Decisões técnicas e modelagem estrela (`workspace.edu_ba_gold`)
+- **`dim_municipio` (417 municípios únicos):** consolida os 417 municípios da Bahia com 10 regiões intermediárias, 34 regiões imediatas, renda domiciliar per capita 2022, esgotamento sanitário adequado 2022/2010, % população urbana/rural 2022, perfil urbano/rural, despesas liquidadas SICONFI 2024 (`12 - Educação`, `12.361 - Ensino Fundamental`, `12.365 - Educação Infantil`, etc.), `total_matriculas_rede_municipal` (somando **exclusivamente** `tp_dependencia = '3'`) e a métrica derivada `investimento_por_aluno_municipal`.
+- **`dim_escola` (17.189 escolas públicas únicas):** reúne as 16.512 escolas públicas da Bahia do Censo Escolar 2025 + as 677 escolas presentes apenas no histórico do Ideb 2005–2023 (extintas/encerradas em anos anteriores, marcadas com `origem_cadastro = 'somente_ideb_historico'` e `tem_censo_2025 = false`). Essa decisão garante **100% de integridade referencial (0 órfãos)** com `fato_desempenho` sem inventar atributos de infraestrutura para escolas históricas. Enriquecida com matrículas 2025, INSE 2023, taxas de rendimento 2025, `indice_infraestrutura_basica` (0 a 5) e `in_agua_e_esgoto_adequado`.
+- **`fato_desempenho` (70.047 registros únicos por `id_escola, ano, etapa`):** série histórica das 3 etapas (`anos_iniciais`, `anos_finais`, `ensino_medio`) para a rede pública da Bahia.
+- **`agg_regiao` (1.501 grupos):** agregações por ano, etapa, região intermediária, região imediata e rede (média, mediana e desvio-padrão do Ideb, média/mediana do Saeb, aprovação, INSE e % de água potável, esgoto adequado e internet).
+- **`auditoria_cobertura_gold` (5 indicadores):** registra todas as taxas de cobertura de JOINs e a explicação para cada registro sem par.
+
+### Cobertura dos JOINs medida na Gold
+| Relacionamento | Base | Com par | Sem par | Cobertura | Explicação |
+|---|---:|---:|---:|---:|---|
+| Escolas com Ideb 2025 → Censo Escolar 2025 | 5.848 | 5.848 | 0 | **100,00%** | Todas as escolas com Ideb 2025 divulgado estão no Censo 2025 |
+| Escolas com Ideb 2025 → INSE 2023 | 5.848 | 5.368 | 480 | **91,79%** | Defasagem de 2 anos ou mínimo de respondentes no Saeb 2023 |
+| Histórico Ideb (2005–2025) → Censo 2025 | 8.671 | 7.994 | 677 | **92,19%** | Escolas extintas antes de 2025 (preservadas como `somente_ideb_historico`) |
+| Municípios BA → IBGE (Renda, Esgoto, Urb/Rur) | 417 | 417 | 0 | **100,00%** | Cobertura completa do Censo 2022 |
+| Municípios BA → Investimento/Aluno (SICONFI 2024) | 417 | 413 | 4 | **99,04%** | Caetité e Souto Soares sem DCA 2024; Cachoeira e Manoel Vitorino sem conta `12 - Educação` |
+
+### Erros encontrados e soluções (valor prático do Teste 2!)
+1. **Falha detectada pelo Teste 2 (`urb_rur_fora = 3`) na primeira execução:** a regra `pct_pop_urbana_2022 + pct_pop_rural_2022 ≈ 100%` falhou para **3 municípios 100% urbanos** da Bahia: **Salvador (`2927408`)**, **Madre de Deus (`2919926`)** e **Itaparica (`2916104`)**. Ao inspecionar a Bronze do SIDRA Tabela 9923, verificamos que na notação do IBGE o símbolo `"-"` indica **zero absoluto** (`Urbana = 100.00`, `Rural = '-'`), que havia sido convertido para `NULL`.
+   - **Solução:** em `src/silver/processar_silver.py`, adicionada regra explícita apenas no bloco do SIDRA: quando uma parcela já é `100.0` e a complementar é `NULL`, preenche a complementar com `0.0` (preservando intacta a regra `-` → `NULL` para todas as bases do INEP). Após reexecutar Silver → Gold, todas as 8 verificações do Teste 2 passaram com **0 falhas**.
+
+### Comandos executados
+```powershell
+git push origin main
+.\.venv\Scripts\python.exe -u src\silver\processar_silver.py
+.\.venv\Scripts\python.exe -u src\gold\construir_gold.py
+.\.venv\Scripts\pytest.exe tests\test_transformacoes.py tests\test_qualidade_dados.py -v -s
+```
+
+### Resultado final das suítes de testes
+- **Teste 1 (`tests/test_transformacoes.py`):** 18/18 PASSED.
+- **Teste 2 (`tests/test_qualidade_dados.py`):** 8/8 verificações PASSED sobre as tabelas Delta reais no Databricks (0 falhas).
+- **Consolidado:** `19 passed in 22.80s`.

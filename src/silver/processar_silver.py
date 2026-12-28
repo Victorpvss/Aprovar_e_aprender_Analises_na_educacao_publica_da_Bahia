@@ -511,6 +511,22 @@ def processar_ibge_municipios_e_indicadores(
             F.max(F.when(F.col("situacao_cod") == "1", F.col("pct"))).alias("pct_pop_urbana_2022"),
             F.max(F.when(F.col("situacao_cod") == "2", F.col("pct"))).alias("pct_pop_rural_2022"),
         )
+        # Convenção IBGE SIDRA: '-' indica zero absoluto quando a outra parcela já soma 100,0%
+        # (casos reais na BA: Salvador, Madre de Deus e Itaparica são 100% urbanos -> rural = 0,0%).
+        .withColumn(
+            "pct_pop_rural_2022",
+            F.when(
+                F.col("pct_pop_rural_2022").isNull() & (F.col("pct_pop_urbana_2022") == 100.0),
+                F.lit(0.0),
+            ).otherwise(F.col("pct_pop_rural_2022")),
+        )
+        .withColumn(
+            "pct_pop_urbana_2022",
+            F.when(
+                F.col("pct_pop_urbana_2022").isNull() & (F.col("pct_pop_rural_2022") == 100.0),
+                F.lit(0.0),
+            ).otherwise(F.col("pct_pop_urbana_2022")),
+        )
     )
 
     df_mun_ref = spark.table(tab_mun).select("cod_municipio", "cod_municipio_6")

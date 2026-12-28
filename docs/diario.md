@@ -350,3 +350,20 @@ databricks bundle validate
 databricks bundle deploy
 databricks bundle summary
 ```
+
+---
+
+## Fase 8 — Publicação e Documentação Final
+
+**Data:** 28/12/2026 (00:24 BRT / 03:24 UTC)
+
+### Entregas produzidas a partir deste diário e dos resultados auditados
+- `README.md`: visão geral do problema, 6 perguntas, tabela de fontes com anos-base e defasagem temporal, diagrama de arquitetura, suítes de testes, principais achados com os 6 gráficos, limitações metodológicas e passo a passo completo para reprodução.
+- `docs/dicionario.md`: dicionário de dados detalhado das 5 tabelas da camada Gold (`dim_municipio`, `dim_escola`, `fato_desempenho`, `agg_regiao` e `analise_residuos_escolas_2025`).
+- `docs/relatorio.md`: relato em 1ª pessoa do passo a passo executado, dificuldades reais encontradas (leitor Excel, SIDRA `"-"` em municípios 100% urbanos, ajustes visuais nos gráficos, `__file__` em Serverless Jobs) e aprendizados.
+- `docs/post_linkedin.md`: texto curto, realista e objetivo com achado real, recomendação de gráfico e link do repositório no GitHub.
+
+### Auditoria final pré-push
+- Varredura de segredos/tokens nos arquivos versionados: 0 ocorrências.
+- Verificação de tamanho de arquivos versionados: nenhum arquivo de dados (`data/`) ou ambiente virtual (`.venv/`) rastreado pelo Git; maior arquivo versionado é uma imagem PNG (~529 KB).
+- Revalidação final de `pytest tests/test_transformacoes.py` (18/18 PASSED) e `databricks bundle validate` (`Validation OK!`).

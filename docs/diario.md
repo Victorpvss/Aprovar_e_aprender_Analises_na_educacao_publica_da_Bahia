@@ -367,3 +367,25 @@ databricks bundle summary
 - Varredura de segredos/tokens nos arquivos versionados: 0 ocorrências.
 - Verificação de tamanho de arquivos versionados: nenhum arquivo de dados (`data/`) ou ambiente virtual (`.venv/`) rastreado pelo Git; maior arquivo versionado é uma imagem PNG (~529 KB).
 - Revalidação final de `pytest tests/test_transformacoes.py` (18/18 PASSED) e `databricks bundle validate` (`Validation OK!`).
+
+---
+
+## Revisão Técnica Pós-Fase 8 (Qualidade de Testes, Rigor Estatístico e Reprodutibilidade)
+
+**Data:** 28/12/2026 (00:48–01:02 BRT / 03:48–04:02 UTC)
+
+### Melhorias aplicadas após revisão crítica do repositório
+1. **Testes unitários alinhados ao código PySpark real (`src/silver/transformacoes.py` + `tests/test_transformacoes.py`):**
+   - Removida a duplicação entre funções Pandas de teste e funções PySpark da Silver/Gold (e removida a função morta `col_limpa_double` com `if False` em `processar_silver.py`).
+   - `tests/test_transformacoes.py` agora importa e testa diretamente as funções reais de produção (`localizar_linha_cabecalho`, `col_limpa_str`, `col_limpa_double_expr`, `col_limpa_int`, `col_padroniza_codigo`, `filtrar_uf_valida_spark`, `converter_ibge_6_para_7_spark`, `tratar_sidra_urbano_rural_spark`, `calcular_investimento_municipal_spark`) — **9/9 PASSED** em PySpark.
+2. **Auditoria de valor atípico no SICONFI (`flag_investimento_suspeito`):**
+   - Identificado o município de **Ipupiara (`2914109`)** com `R\$ 1.093,00/aluno/ano` (`R\$ 1,94M` para `1.771` matrículas e subfunção `12.361 - Ensino Fundamental` ausente — provável declaração parcial na DCA 2024).
+   - Adicionadas as colunas `flag_investimento_suspeito` e `motivo_investimento_suspeito` em `dim_municipio`, regra `5c` no Teste 2 (`test_qualidade_dados.py`), filtro no dataset municipal do Dashboard e análise de sensibilidade na P5.
+3. **Reprodutibilidade 100% fechada para o Dashboard (`analise_residuos_escolas_2025` na Gold):**
+   - Movido o cálculo OLS de `workspace.edu_ba_gold.analise_residuos_escolas_2025` (via `numpy.linalg.lstsq`) para `src/gold/construir_gold.py`, com verificação dedicada (`6b`) no Teste 2. Reexecutado `databricks bundle deploy` (v3) e `databricks bundle run pipeline_educacao_bahia` (`TERMINATED SUCCESS`, **10/10 regras verdes**).
+4. **Rigor estatístico na análise e textos (`README.md`, `analise_resultados.md`, `relatorio.md`, `post_linkedin.md`):**
+   - **P2:** incluída a referência de **50%** (esperado sob independência) junto aos `40,4%–44,0%` abaixo da mediana.
+   - **P4:** adicionados **IC 95%** estratificados (no gráfico 4 e nos textos), destacando que água potável em AI se apoia em `73` escolas sem o item (`IC [-0,02; +0,29]`) e mencionando resultados negativos/nulos como laboratório de ciências nos Anos Iniciais (`-0,08`, `IC [-0,23; +0,07]`).
+   - **P5:** incluídos os p-valores exatos de Spearman e Mann-Whitney dos 5 estratos (AI e AF), recalibrando a conclusão para **sinal positivo fraco e estatisticamente inconclusivo** (0/10 correlações de Spearman com $p < 0{,}05$) e removendo extrapolações não medidas sobre gestão.
+5. **Boas práticas de repositório:**
+   - Versões exatas (`==`) fixadas em `requirements.txt`, adicionada licença `LICENSE` (MIT) e `SPEC.md` adicionado ao `.gitignore` e removido do histórico público do repositório (mantido apenas localmente).

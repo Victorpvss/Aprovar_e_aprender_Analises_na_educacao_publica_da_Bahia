@@ -30,6 +30,8 @@ Todas as tabelas da camada Gold estão filtradas exclusivamente para a **Bahia (
 | `total_matriculas_rede_municipal` | `BIGINT` | Soma de `QT_MAT_BAS` **exclusivamente** de escolas da dependência Municipal (`tp_dependencia = '3'`) |
 | `total_matriculas_rede_publica` | `BIGINT` | Soma de `QT_MAT_BAS` de todas as redes públicas no município |
 | `investimento_por_aluno_municipal` | `DOUBLE` | `despesa_educacao_liquidada / total_matriculas_rede_municipal` (R\$/aluno/ano; `NULL` nos 4 municípios sem conta 12) |
+| `flag_investimento_suspeito` | `BOOLEAN` | `TRUE` para valores fora da faixa plausível (`< R\$ 3.000` ou `> R\$ 35.000/aluno/ano`; sinaliza **Ipupiara**, R\$ 1.093/aluno) |
+| `motivo_investimento_suspeito` | `STRING` | Motivo explícito da sinalização de anomalia SICONFI |
 | `qtd_escolas_publicas_ativas` | `BIGINT` | Total de escolas públicas com situação `Em Atividade` no Censo 2025 |
 | `qtd_escolas_municipais_ativas` | `BIGINT` | Total de escolas municipais com situação `Em Atividade` no Censo 2025 |
 | `tem_siconfi_2024` | `BOOLEAN` | Indica se o município possui despesa `12 - Educação` liquidada em 2024 |

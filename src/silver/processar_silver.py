@@ -27,59 +27,17 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.common.spark_session import get_spark  # noqa: E402
-from src.silver.transformacoes import MARCADORES_AUSENTES  # noqa: E402
+from src.silver.transformacoes import (  # noqa: E402
+    col_limpa_double_expr,
+    col_limpa_int,
+    col_limpa_str,
+    col_padroniza_codigo,
+    filtrar_uf_valida_spark,
+    tratar_sidra_urbano_rural_spark,
+)
 
-MARCADORES_LISTA = sorted(MARCADORES_AUSENTES)
 REDES_PUBLICAS_TEXTO = ["Municipal", "Estadual", "Federal"]
 DEPENDENCIAS_PUBLICAS_COD = ["1", "2", "3"]
-
-
-def col_limpa_str(col_name: str) -> Column:
-    """Converte marcadores ausentes ('-', '--', '...', '*', 'ND', '') em NULL e aplica trim."""
-    c = F.trim(F.col(col_name).cast("string"))
-    return F.when(c.isNull() | F.upper(c).isin(MARCADORES_LISTA), F.lit(None).cast("string")).otherwise(c)
-
-
-def col_limpa_double(col_name: str) -> Column:
-    """Converte coluna textual com marcadores ausentes e ponto/vírgula decimal para double (NULL se ausente)."""
-    s = col_limpa_str(col_name)
-    # Se tiver vírgula e ponto (ex: 1.234,56), remove separador de milhar antes de trocar vírgula por ponto
-    normalizado = F.when(
-        s.contains(",") & s.contains("."),
-        F.regexp_replace(F.regexp_replace(s, r"\.", ""), ",", "."),
-    ).otherwise(F.regexp_replace(s, ",", "."))
-    return F.expr(f"try_cast({normalizado._jc.toString()} as double)") if False else normalizado.cast("double")
-
-
-def col_limpa_double_expr(col_expr: Column) -> Column:
-    """Versão para Column já construída (ex: get_json_object), compatível com Spark Connect."""
-    c = F.trim(col_expr.cast("string"))
-    s = F.when(c.isNull() | F.upper(c).isin(MARCADORES_LISTA), F.lit(None).cast("string")).otherwise(c)
-    normalizado = F.when(
-        s.contains(",") & s.contains("."),
-        F.regexp_replace(F.regexp_replace(s, r"\.", ""), ",", "."),
-    ).otherwise(F.regexp_replace(s, ",", "."))
-    # Valida formato numérico antes do cast para evitar erro em Spark Connect ANSI mode
-    eh_num = normalizado.rlike(r"^-?\d+(\.\d+)?$")
-    return F.when(eh_num, normalizado.cast("double")).otherwise(F.lit(None).cast("double"))
-
-
-def col_limpa_int(col_name: str) -> Column:
-    """Converte coluna textual de inteiros tratando marcadores ausentes e sufixo '.0'."""
-    s = col_limpa_str(col_name)
-    sem_ponto_zero = F.regexp_replace(s, r"\.0+$", "")
-    eh_int = sem_ponto_zero.rlike(r"^-?\d+$")
-    return F.when(eh_int, sem_ponto_zero.cast("int")).otherwise(F.lit(None).cast("int"))
-
-
-def col_padroniza_codigo(col_name: str, largura: int) -> Column:
-    """Padroniza código identificador (ID_ESCOLA 8 dígitos / CO_MUNICIPIO 7 dígitos) preservando zeros à esquerda."""
-    s = col_limpa_str(col_name)
-    sem_ponto_zero = F.regexp_replace(s, r"\.0+$", "")
-    return F.when(
-        sem_ponto_zero.rlike(r"^\d+$"),
-        F.lpad(sem_ponto_zero, largura, "0"),
-    ).otherwise(sem_ponto_zero)
 
 
 def salvar_silver(df: DataFrame, tabela: str) -> int:
@@ -107,7 +65,7 @@ def processar_ideb(
         df_b = spark.table(f"{catalog}.{schema_bronze}.{tabela_b}")
         n_bronze = df_b.count()
 
-        df_ba = df_b.filter(F.upper(F.trim(F.col("SG_UF"))) == "BA")
+        df_ba = filtrar_uf_valida_spark(df_b, "SG_UF", uf_alvo="BA")
         n_ba = df_ba.count()
         desc_uf = n_bronze - n_ba
 
@@ -506,38 +464,10 @@ def processar_ibge_municipios_e_indicadores(
         col_limpa_double_expr(F.get_json_object(F.col("res_json"), "$['2010']")).alias("esgotamento_adequado_pct_2010"),
     )
 
-    # 4. SIDRA Tabela 9923 (urbano/rural 2022 — já em 7 dígitos; descarta linha de cabeçalho)
+    # 4. SIDRA Tabela 9923 (urbano/rural 2022 — já em 7 dígitos; descarta linha de cabeçalho e trata convenção '-' = 0%)
     df_sidra_b = spark.table(f"{catalog}.{schema_bronze}.ibge_sidra_urbano_rural_2022_ba")
     n_sidra_b = df_sidra_b.count()
-    df_sidra_dados = df_sidra_b.filter(F.col("D4C").isin("1", "2"))
-    df_sidra = (
-        df_sidra_dados.select(
-            col_padroniza_codigo("D1C", 7).alias("cod_municipio"),
-            F.col("D4C").alias("situacao_cod"),
-            col_limpa_double_expr(F.col("V")).alias("pct"),
-        )
-        .groupBy("cod_municipio")
-        .agg(
-            F.max(F.when(F.col("situacao_cod") == "1", F.col("pct"))).alias("pct_pop_urbana_2022"),
-            F.max(F.when(F.col("situacao_cod") == "2", F.col("pct"))).alias("pct_pop_rural_2022"),
-        )
-        # Convenção IBGE SIDRA: '-' indica zero absoluto quando a outra parcela já soma 100,0%
-        # (casos reais na BA: Salvador, Madre de Deus e Itaparica são 100% urbanos -> rural = 0,0%).
-        .withColumn(
-            "pct_pop_rural_2022",
-            F.when(
-                F.col("pct_pop_rural_2022").isNull() & (F.col("pct_pop_urbana_2022") == 100.0),
-                F.lit(0.0),
-            ).otherwise(F.col("pct_pop_rural_2022")),
-        )
-        .withColumn(
-            "pct_pop_urbana_2022",
-            F.when(
-                F.col("pct_pop_urbana_2022").isNull() & (F.col("pct_pop_rural_2022") == 100.0),
-                F.lit(0.0),
-            ).otherwise(F.col("pct_pop_urbana_2022")),
-        )
-    )
+    df_sidra = tratar_sidra_urbano_rural_spark(df_sidra_b)
 
     df_mun_ref = spark.table(tab_mun).select("cod_municipio", "cod_municipio_6")
     df_ind = (

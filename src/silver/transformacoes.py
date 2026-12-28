@@ -1,16 +1,20 @@
-"""Funções puras de limpeza, padronização de chaves e cálculos da camada Silver."""
+"""Funções PySpark compartilhadas de limpeza, padronização de chaves e cálculos (Silver e Gold).
+
+Este módulo concentra as regras reais executadas pelo pipeline no Databricks para que
+os testes automatizados em `tests/test_transformacoes.py` validem exatamente o código
+que roda em produção.
+"""
 
 from __future__ import annotations
 
-import math
-from typing import Any, Mapping, Sequence
-
-import pandas as pd
+from pyspark.sql import Column, DataFrame
+from pyspark.sql import functions as F
 
 # Marcadores oficiais de valor ausente encontrados nas bases do INEP e IBGE
 MARCADORES_AUSENTES: frozenset[str] = frozenset(
     {"-", "--", "---", "...", "*", "**", "ND", "N/D", "NA", "N/A", ""}
 )
+MARCADORES_LISTA: list[str] = sorted(MARCADORES_AUSENTES)
 
 UFS_VALIDAS: frozenset[str] = frozenset(
     {
@@ -20,158 +24,154 @@ UFS_VALIDAS: frozenset[str] = frozenset(
     }
 )
 
-
-def limpar_valor_ausente(valor: Any) -> str | None:
-    """Converte marcadores de ausência ('-', '--', '...', '*', 'ND', '') em None (nunca em 0)."""
-    if valor is None:
-        return None
-    if isinstance(valor, float) and math.isnan(valor):
-        return None
-    texto = str(valor).strip()
-    if texto.upper() in MARCADORES_AUSENTES:
-        return None
-    return texto
+# Limiares de alerta para detecção de prováveis declarações incompletas/atípicas no SICONFI
+LIMITE_MIN_INVESTIMENTO_ALUNO_BRL: float = 3000.0
+LIMITE_MAX_INVESTIMENTO_ALUNO_BRL: float = 35000.0
 
 
-def limpar_para_float(valor: Any) -> float | None:
-    """Limpa marcadores ausentes e converte texto numérico (com ponto ou vírgula) em float."""
-    texto = limpar_valor_ausente(valor)
-    if texto is None:
-        return None
-    # Trata separador decimal brasileiro (vírgula) mantendo ponto decimal padrão
-    if "," in texto and "." not in texto:
-        texto = texto.replace(",", ".")
-    elif "," in texto and "." in texto:
-        texto = texto.replace(".", "").replace(",", ".")
-    try:
-        num = float(texto)
-        return None if math.isnan(num) else num
-    except ValueError:
-        return None
+def col_limpa_str(col_name: str) -> Column:
+    """Converte marcadores ausentes ('-', '--', '...', '*', 'ND', '') em NULL e aplica trim."""
+    c = F.trim(F.col(col_name).cast("string"))
+    return F.when(c.isNull() | F.upper(c).isin(MARCADORES_LISTA), F.lit(None).cast("string")).otherwise(c)
 
 
-def padronizar_codigo_texto(valor: Any, largura: int) -> str | None:
-    """Padroniza código identificador (ID_ESCOLA ou CO_MUNICIPIO) como texto preservando zeros à esquerda."""
-    texto = limpar_valor_ausente(valor)
-    if texto is None:
-        return None
-    # Remove sufixo '.0' típico de colunas lidas como float do Excel
-    if texto.endswith(".0") and texto[:-2].isdigit():
-        texto = texto[:-2]
-    if texto.isdigit():
-        return texto.zfill(largura)
-    return texto
+def col_limpa_double_expr(col_expr: Column) -> Column:
+    """Converte expressão textual com marcadores ausentes e ponto/vírgula decimal em double (NULL se ausente)."""
+    c = F.trim(col_expr.cast("string"))
+    s = F.when(c.isNull() | F.upper(c).isin(MARCADORES_LISTA), F.lit(None).cast("string")).otherwise(c)
+    normalizado = F.when(
+        s.contains(",") & s.contains("."),
+        F.regexp_replace(F.regexp_replace(s, r"\.", ""), ",", "."),
+    ).otherwise(F.regexp_replace(s, ",", "."))
+    eh_num = normalizado.rlike(r"^-?\d+(\.\d+)?$")
+    return F.when(eh_num, normalizado.cast("double")).otherwise(F.lit(None).cast("double"))
 
 
-def padronizar_id_escola(valor: Any) -> str | None:
-    """Padroniza código INEP da escola (8 dígitos como texto, preservando zeros à esquerda)."""
-    return padronizar_codigo_texto(valor, largura=8)
+def col_limpa_int(col_name: str) -> Column:
+    """Converte coluna textual de inteiros tratando marcadores ausentes e sufixo '.0'."""
+    s = col_limpa_str(col_name)
+    sem_ponto_zero = F.regexp_replace(s, r"\.0+$", "")
+    eh_int = sem_ponto_zero.rlike(r"^-?\d+$")
+    return F.when(eh_int, sem_ponto_zero.cast("int")).otherwise(F.lit(None).cast("int"))
 
 
-def padronizar_cod_municipio_7(valor: Any) -> str | None:
-    """Padroniza código IBGE municipal de 7 dígitos como texto, preservando zeros à esquerda."""
-    return padronizar_codigo_texto(valor, largura=7)
+def col_padroniza_codigo(col_name: str, largura: int) -> Column:
+    """Padroniza código identificador (ID_ESCOLA 8 dígitos / CO_MUNICIPIO 7 dígitos) preservando zeros à esquerda."""
+    s = col_limpa_str(col_name)
+    sem_ponto_zero = F.regexp_replace(s, r"\.0+$", "")
+    return F.when(
+        sem_ponto_zero.rlike(r"^\d+$"),
+        F.lpad(sem_ponto_zero, largura, "0"),
+    ).otherwise(sem_ponto_zero)
 
 
-def cod_municipio_7_para_6(cod_7: Any) -> str | None:
-    """Extrai o código IBGE de 6 dígitos (sem dígito verificador) preservando zeros à esquerda."""
-    pad = padronizar_cod_municipio_7(cod_7)
-    if pad is None or len(pad) != 7:
-        return None
-    return pad[:6]
+def filtrar_uf_valida_spark(df: DataFrame, col_uf: str = "SG_UF", uf_alvo: str | None = None) -> DataFrame:
+    """Descarta linhas de rodapé sem UF válida (27 UFs do Brasil) e opcionalmente filtra uma UF específica."""
+    uf_norm = F.upper(F.trim(F.col(col_uf).cast("string")))
+    if uf_alvo is not None:
+        return df.filter(uf_norm == uf_alvo.upper())
+    return df.filter(uf_norm.isin(sorted(UFS_VALIDAS)))
 
 
-def converter_cod_6_para_7(cod_6: Any, mapa_6_para_7: Mapping[str, str]) -> str | None:
-    """Converte código IBGE de 6 dígitos de volta para 7 dígitos usando o mapa oficial de municípios."""
-    pad6 = padronizar_codigo_texto(cod_6, largura=6)
-    if pad6 is None:
-        return None
-    return mapa_6_para_7.get(pad6)
-
-
-def localizar_cabecalho_ideb(
-    df_bruto: pd.DataFrame,
-    marcadores_obrigatorios: Sequence[str] = ("SG_UF", "CO_MUNICIPIO"),
-    prefixo_observado: str = "VL_OBSERVADO_",
-) -> int:
-    """Localiza o índice (0-based) da linha do cabeçalho técnico em uma planilha bruta do Ideb."""
-    for idx, row in df_bruto.iterrows():
-        valores = {str(v).strip() for v in row.tolist() if pd.notna(v)}
-        tem_obrigatorios = all(m in valores for m in marcadores_obrigatorios)
-        tem_observado = any(v.startswith(prefixo_observado) for v in valores)
-        if tem_obrigatorios and tem_observado:
-            return int(idx)
-    raise ValueError(
-        f"Cabeçalho técnico do Ideb não encontrado (esperado {marcadores_obrigatorios} e {prefixo_observado}*)."
+def converter_ibge_6_para_7_spark(
+    df_indicador: DataFrame,
+    df_municipios_ref: DataFrame,
+    col_localidade_6: str = "localidade",
+) -> DataFrame:
+    """Padroniza código IBGE de 6 dígitos (preservando zeros à esquerda) e converte para 7 dígitos via tabela de municípios."""
+    df_ind_pad = df_indicador.withColumn(
+        "cod_municipio_6", col_padroniza_codigo(col_localidade_6, 6)
     )
+    df_ref = df_municipios_ref.select(
+        col_padroniza_codigo("cod_municipio", 7).alias("cod_municipio"),
+        F.substring(col_padroniza_codigo("cod_municipio", 7), 1, 6).alias("cod_municipio_6"),
+    ).dropDuplicates(["cod_municipio_6"])
+    return df_ind_pad.join(df_ref, on="cod_municipio_6", how="inner")
 
 
-def extrair_tabela_ideb_sem_rodape(
-    df_bruto: pd.DataFrame,
-    ufs_validas: frozenset[str] = UFS_VALIDAS,
-) -> pd.DataFrame:
-    """Promove o cabeçalho técnico da planilha do Ideb e descarta linhas de rodapé sem UF válida."""
-    header_idx = localizar_cabecalho_ideb(df_bruto)
-    colunas = [str(c).strip() if pd.notna(c) else "" for c in df_bruto.iloc[header_idx].tolist()]
-    colunas_validas = [i for i, c in enumerate(colunas) if c != ""]
-
-    df_dados = df_bruto.iloc[header_idx + 1 :, colunas_validas].copy()
-    df_dados.columns = [colunas[i] for i in colunas_validas]
-
-    df_dados["SG_UF"] = df_dados["SG_UF"].apply(
-        lambda v: str(v).strip().upper() if limpar_valor_ausente(v) is not None else None
-    )
-    df_limpo = df_dados[df_dados["SG_UF"].isin(ufs_validas)].reset_index(drop=True)
-    return df_limpo
-
-
-def calcular_investimento_por_aluno_municipal(
-    despesa_educacao_liquidada: Any,
-    total_matriculas_rede_municipal: Any,
-) -> float | None:
-    """Calcula despesa / matrículas municipais tratando divisão por zero, nulos e valores <= 0 sem erro."""
-    despesa = limpar_para_float(despesa_educacao_liquidada)
-    matriculas = limpar_para_float(total_matriculas_rede_municipal)
-    if despesa is None or matriculas is None:
-        return None
-    if despesa <= 0 or matriculas <= 0:
-        return None
-    return despesa / matriculas
-
-
-def calcular_investimento_municipal_tabela(
-    df_siconfi: pd.DataFrame,
-    df_matriculas: pd.DataFrame,
-) -> pd.DataFrame:
-    """Agrega matrículas exclusivamente da rede municipal (tp_dependencia == '3' ou rede == 'Municipal')
-    e calcula investimento_por_aluno_municipal por município."""
-    mat = df_matriculas.copy()
-    mat["cod_municipio"] = mat["cod_municipio"].apply(padronizar_cod_municipio_7)
-    mat["qt_mat_bas"] = mat["qt_mat_bas"].apply(limpar_para_float)
-
-    if "tp_dependencia" in mat.columns:
-        filtro_mun = mat["tp_dependencia"].astype(str).str.strip() == "3"
-    elif "rede" in mat.columns:
-        filtro_mun = mat["rede"].astype(str).str.strip().str.lower() == "municipal"
-    else:
-        raise ValueError("DataFrame de matrículas precisa da coluna 'tp_dependencia' ou 'rede'.")
-
-    mat_municipal = (
-        mat[filtro_mun]
-        .groupby("cod_municipio", as_index=False)["qt_mat_bas"]
-        .sum(min_count=1)
-        .rename(columns={"qt_mat_bas": "total_matriculas_rede_municipal"})
-    )
-
-    sic = df_siconfi.copy()
-    sic["cod_municipio"] = sic["cod_municipio"].apply(padronizar_cod_municipio_7)
-    sic["despesa_educacao_liquidada"] = sic["despesa_educacao_liquidada"].apply(limpar_para_float)
-
-    merged = sic.merge(mat_municipal, on="cod_municipio", how="left")
-    merged["investimento_por_aluno_municipal"] = [
-        calcular_investimento_por_aluno_municipal(d, m)
-        for d, m in zip(
-            merged["despesa_educacao_liquidada"], merged["total_matriculas_rede_municipal"]
+def tratar_sidra_urbano_rural_spark(df_sidra_bronze: DataFrame) -> DataFrame:
+    """Descarta linha de cabeçalho da SIDRA Tabela 9923, pivota Urbana/Rural e aplica convenção IBGE (100% + '-' -> 0%)."""
+    df_dados = df_sidra_bronze.filter(F.col("D4C").isin("1", "2"))
+    return (
+        df_dados.select(
+            col_padroniza_codigo("D1C", 7).alias("cod_municipio"),
+            F.col("D4C").alias("situacao_cod"),
+            col_limpa_double_expr(F.col("V")).alias("pct"),
         )
-    ]
-    return merged
+        .groupBy("cod_municipio")
+        .agg(
+            F.max(F.when(F.col("situacao_cod") == "1", F.col("pct"))).alias("pct_pop_urbana_2022"),
+            F.max(F.when(F.col("situacao_cod") == "2", F.col("pct"))).alias("pct_pop_rural_2022"),
+        )
+        # Convenção IBGE SIDRA: '-' indica zero absoluto quando a parcela complementar já soma 100,0%
+        # (casos reais na BA: Salvador, Madre de Deus e Itaparica são 100% urbanos -> rural = 0,0%).
+        .withColumn(
+            "pct_pop_rural_2022",
+            F.when(
+                F.col("pct_pop_rural_2022").isNull() & (F.col("pct_pop_urbana_2022") == 100.0),
+                F.lit(0.0),
+            ).otherwise(F.col("pct_pop_rural_2022")),
+        )
+        .withColumn(
+            "pct_pop_urbana_2022",
+            F.when(
+                F.col("pct_pop_urbana_2022").isNull() & (F.col("pct_pop_rural_2022") == 100.0),
+                F.lit(0.0),
+            ).otherwise(F.col("pct_pop_urbana_2022")),
+        )
+    )
+
+
+def calcular_investimento_municipal_spark(
+    df_municipios_siconfi: DataFrame,
+    df_matriculas: DataFrame,
+) -> DataFrame:
+    """Agrega matrículas EXCLUSIVAMENTE da rede municipal (tp_dependencia = '3'), calcula
+    investimento_por_aluno_municipal de forma segura (sem divisão por zero) e sinaliza outliers suspeitos.
+    """
+    mat_mun = df_matriculas.groupBy(col_padroniza_codigo("cod_municipio", 7).alias("cod_municipio")).agg(
+        F.sum(F.when(F.trim(F.col("tp_dependencia")) == "3", F.col("qt_mat_bas")).otherwise(F.lit(0))).alias(
+            "total_matriculas_rede_municipal"
+        ),
+        F.sum("qt_mat_bas").alias("total_matriculas_rede_publica"),
+    )
+
+    df_joined = df_municipios_siconfi.join(mat_mun, on="cod_municipio", how="left")
+
+    inv_col = F.when(
+        F.col("despesa_educacao_liquidada").isNotNull()
+        & (F.col("despesa_educacao_liquidada") > 0)
+        & F.col("total_matriculas_rede_municipal").isNotNull()
+        & (F.col("total_matriculas_rede_municipal") > 0),
+        F.col("despesa_educacao_liquidada") / F.col("total_matriculas_rede_municipal"),
+    ).otherwise(F.lit(None).cast("double"))
+
+    df_calc = df_joined.withColumn("investimento_por_aluno_municipal", inv_col)
+
+    tem_subfuncao_ef = "despesa_ensino_fundamental" in df_calc.columns
+    cond_baixo = F.col("investimento_por_aluno_municipal") < F.lit(LIMITE_MIN_INVESTIMENTO_ALUNO_BRL)
+    cond_alto = F.col("investimento_por_aluno_municipal") > F.lit(LIMITE_MAX_INVESTIMENTO_ALUNO_BRL)
+
+    if tem_subfuncao_ef:
+        cond_sem_ef = (
+            F.col("investimento_por_aluno_municipal").isNotNull()
+            & F.col("despesa_ensino_fundamental").isNull()
+            & cond_baixo
+        )
+        motivo_col = (
+            F.when(cond_sem_ef, F.lit("Valor < R$ 3.000/aluno e subfunção 12.361 (Ensino Fundamental) ausente no SICONFI"))
+            .when(cond_baixo, F.lit("Valor atipicamente baixo (< R$ 3.000/aluno/ano) — possível declaração parcial no SICONFI"))
+            .when(cond_alto, F.lit("Valor atipicamente alto (> R$ 35.000/aluno/ano) — verificar arrecadação/declaração"))
+            .otherwise(F.lit(None).cast("string"))
+        )
+    else:
+        motivo_col = (
+            F.when(cond_baixo, F.lit("Valor atipicamente baixo (< R$ 3.000/aluno/ano) — possível declaração parcial no SICONFI"))
+            .when(cond_alto, F.lit("Valor atipicamente alto (> R$ 35.000/aluno/ano) — verificar arrecadação/declaração"))
+            .otherwise(F.lit(None).cast("string"))
+        )
+
+    return df_calc.withColumn(
+        "flag_investimento_suspeito",
+        F.coalesce(cond_baixo | cond_alto, F.lit(False)),
+    ).withColumn("motivo_investimento_suspeito", motivo_col)

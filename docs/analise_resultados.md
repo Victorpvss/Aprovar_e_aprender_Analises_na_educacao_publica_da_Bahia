@@ -56,7 +56,7 @@ Uma limitação relevante da avaliação em larga escala é que escolas pequenas
 | **Ensino Médio** | 1.034 | **0,20** | **0,20** | 545 (52,7%) | **240 (44,0%)** abaixo da mediana `4,00` |
 
 - **Achado central:** a associação entre taxa de aprovação e aprendizado medido pelo Saeb é **positiva, porém fraca** nas três etapas (`r` entre `0,20` e `0,28`).
-- Em todas as etapas, **mais de 40% das escolas que aprovam 95% ou mais de seus alunos** ficam na metade inferior da distribuição estadual de notas do Saeb. Aprovar em massa não está necessariamente associado a níveis proporcionais de aprendizagem.
+- **Referência de independência (50%):** por definição de mediana, se aprovação e nota no Saeb fossem totalmente independentes, esperaríamos cerca de **50%** das escolas abaixo da mediana estadual. Os percentuais reais entre escolas com aprovação ≥ 95% (**41,9%** em AI, **40,4%** em AF e **44,0%** em EM) indicam associação um pouco melhor que o acaso (`50%`), mas ainda assim mais de 4 em cada 10 escolas com altíssima aprovação permanecem na metade inferior de desempenho no Saeb.
 
 ![Aprovação vs Nota no Saeb 2025 por etapa](imagens/02_aprovacao_vs_saeb_por_etapa.png)
 
@@ -84,18 +84,18 @@ Sim — a variação **dentro da mesma faixa de INSE** é muito grande em todas 
 
 ## 4. Infraestrutura escolar (incluindo água e saneamento), localização e rede estão associadas à nota?
 
-Para evitar confundimento socioeconômico, todas as comparações foram **equiparadas em quartis de INSE 2023** dentro de cada etapa:
+Para evitar confundimento socioeconômico, todas as comparações foram **equiparadas em quartis de INSE 2023** dentro de cada etapa, acompanhadas de **intervalo de confiança de 95% (IC 95%)**. No geral, as diferenças associadas a itens isolados de infraestrutura física são pequenas:
 
 - **Anos Iniciais (`n = 3.235` com INSE):**
-  - **Água potável** apresenta a maior associação positiva equiparada (**`+0,13` ponto**; 73 escolas avaliadas ainda não declaram água potável no Censo 2025).
-  - **Localização urbana vs rural** cai pela metade após equiparação por INSE (de `+0,24` bruto para **`+0,11` equiparado**), mostrando que boa parte da vantagem urbana aparente decorre da diferença socioeconômica.
-  - **Biblioteca/sala de leitura (`+0,09`)**, **quadra de esportes (`+0,08`)**, **esgoto escolar adequado (`+0,04`)** e **internet para alunos (`+0,03`)** mantêm associações positivas modestas.
+  - Diferenças com **IC 95% estritamente positivo**: **localização urbana vs. rural** cai pela metade após equiparação (de `+0,24` bruto para **`+0,11`**, IC 95% `[+0,06; +0,17]`), **biblioteca/sala de leitura** (**`+0,09`**, IC `[+0,04; +0,14]`) e **quadra de esportes** (**`+0,08`**, IC `[+0,03; +0,14]`).
+  - **Água potável** apresenta diferença pontual de `+0,13`, porém com **IC 95% `[-0,02; +0,29]`** (cruzando zero), pois se apoia em apenas **`73` escolas sem água potável** no grupo avaliado.
+  - **Esgoto escolar adequado (`+0,04`, IC `[-0,01; +0,10]`)**, **internet para alunos (`+0,03`, IC `[-0,02; +0,08]`)**, **laboratório de informática (`-0,02`, IC `[-0,09; +0,05]`)** e **laboratório de ciências (`-0,08`, IC `[-0,23; +0,07]`, presente em apenas 3,1% das escolas AI)** têm IC 95% cruzando zero (sem evidência conclusiva de diferença).
 - **Anos Finais (`n = 2.332` com INSE):**
-  - Após equiparação por INSE, as diferenças de infraestrutura física e localização urbana/rural tornam-se muito pequenas (`água potável +0,06`, `biblioteca +0,03`, `urbana -0,03`).
-  - O contraste mais forte aparece na **rede administrativa**: escolas **Estaduais** (`n = 182`, Saeb médio `4,28`) ficam **`-0,40` ponto abaixo das Municipais** (`n = 2.149`, Saeb médio `4,64`) mesmo após equiparação por INSE.
+  - Após equiparação por INSE, **todos os 8 itens físicos e de localização** apresentam diferenças pequenas cujo IC 95% cruza zero (`água potável +0,06 [IC -0,13; +0,25]` com apenas 60 escolas sem o item; `biblioteca +0,03`; `quadra +0,01`; `internet -0,01`; `lab. ciências -0,02`; `lab. informática -0,02`; `urbana -0,03`; `esgoto -0,04`).
+  - O único contraste estatisticamente robusto é de **rede administrativa**: escolas **Estaduais** (`n = 182`, Saeb médio `4,28`) ficam **`-0,40` ponto abaixo das Municipais** (`n = 2.149`, Saeb médio `4,64`; **IC 95% `[-0,48; -0,32]`**) mesmo após equiparação por INSE.
 - **Ensino Médio (`n = 878` com INSE):**
   - 100% das 878 escolas avaliadas com INSE possuem água potável.
-  - Equiparados por INSE, **laboratório de ciências (`+0,10` ponto)**, **laboratório de informática (`+0,05`)**, **quadra (`+0,05`)** e **biblioteca (`+0,04`)** estão associados a médias superiores no Saeb.
+  - O único item físico com **IC 95% estritamente positivo** é **laboratório de ciências (`+0,10`, IC 95% `[+0,05; +0,16]`)**. Os demais cruzam zero: `lab. informática` (`+0,05`, IC `[-0,01; +0,11]`), `quadra` (`+0,05`, IC `[-0,04; +0,13]`), `biblioteca` (`+0,04`, IC `[-0,05; +0,13]`), `urbana` (`+0,03`, IC `[-0,07; +0,13]`), `internet` (`-0,01`, IC amplo `[-0,63; +0,60]` com apenas 19 escolas sem o item) e `esgoto adequado` (`-0,07`, IC `[-0,23; +0,09]`).
   - Por rede, as **7 escolas Federais** avaliadas (`Saeb 5,30`, `INSE 4,96`) superam a rede **Estadual** (`4,06`, `n = 862`) e as **9 escolas Municipais** (`3,57`).
 
 ![Infraestrutura, saneamento e localização equiparados por INSE](imagens/04_infraestrutura_saneamento_equiparado_inse.png)
@@ -107,14 +107,16 @@ Para evitar confundimento socioeconômico, todas as comparações foram **equipa
 *(Regra de competência federativa: esta análise cruza o orçamento municipal SICONFI 2024 **exclusivamente** com escolas da **rede municipal** nos **Anos Iniciais** [3.486 escolas / 417 municípios; 413 com SICONFI] e **Anos Finais** [2.224 escolas / 416 municípios; 412 com SICONFI]. O Ensino Médio estadual foi excluído.)*
 
 - **Investimento municipal por aluno (SICONFI 2024 / Matrículas Municipais Censo 2025, `n = 413` municípios):** mediana de **R\$ 12.119/aluno/ano** (Q1 `R\$ 10.995`, Q3 `R\$ 13.544`, média `R\$ 12.534`).
+- **Auditoria de valor atípico (SICONFI 2024):** a regra de qualidade sinalizou **1 município** com `flag_investimento_suspeito = true`: **Ipupiara (`2914109`)**, com `R\$ 1.093,00/aluno/ano` (`R\$ 1,94 milhão` para `1.771` matrículas municipais e subfunção `12.361 - Ensino Fundamental` ausente — provável declaração parcial na DCA 2024). A análise de sensibilidade excluindo Ipupiara confirma que a conclusão não muda.
 - **Correlações brutas municipais e alerta contra falácia ecológica:**
-  - No conjunto dos 413 municípios, a correlação bruta entre investimento/aluno e nota Saeb municipal é praticamente nula (**AI: Spearman $\rho = 0,04$**; **AF: $\rho = 0,00$**).
-  - Renda per capita municipal apresenta associação positiva fraca ($\rho = +0,12$ em AI; $\rho = +0,10$ em AF), enquanto % esgotamento sanitário municipal ($r = -0,10$ em AI) e % população urbana ($r = -0,10$ em AF) aparecem com leve sinal negativo — **fenômeno clássico de falácia ecológica**, pois cidades mais urbanizadas têm maior proporção da população de maior renda matriculada na rede privada, enquanto a rede pública municipal atende públicos mais vulneráveis.
-- **Comparação entre pares de perfil semelhante (Perfil Urbano/Rural × Renda per capita):**
-  - Quando comparamos municípios **semelhantes entre si**, surge uma nuance importante:
-    - Nos municípios **Rurais (`<40%` urbanos) com renda ≤ mediana (`n = 50`, esgotamento médio `12,1%`)**, maior investimento por aluno está associado a **+0,29 ponto no Saeb nos Anos Iniciais** (`5,53` vs `5,24`, $\rho = +0,27$) e **+0,11 ponto nos Anos Finais** (`4,63` vs `4,53`).
-    - Nos municípios **Intermediários (40–70% urbanos) com renda ≤ mediana (`n = 130`)**, maior investimento por aluno está associado a **+0,18 ponto em AI** (`5,59` vs `5,41`) e **+0,20 ponto em AF** (`4,79` vs `4,58`, $\rho = +0,17$).
-    - Já nos municípios **mais urbanos ou com renda acima da mediana**, maior investimento por aluno **não** está associado a notas superiores (`-0,03` a `-0,20`), sugerindo que acima de certo patamar de recursos, a qualidade da gestão pedagógica pesa mais que o volume adicional de despesa.
+  - No conjunto dos municípios (sem o valor atípico sinalizado), a correlação entre investimento/aluno e nota Saeb municipal é praticamente nula (**AI:** $\rho = 0{,}05, p = 0{,}32, n = 412$; **AF:** $\rho = 0{,}01, p = 0{,}90, n = 411$). Com todos os 413 municípios, os valores são quase idênticos ($\rho = 0{,}04$ em AI; $\rho = 0{,}00$ em AF).
+  - Renda per capita municipal apresenta associação positiva fraca ($\rho = +0,12, p = 0,015$ em AI; $\rho = +0,10, p = 0,048$ em AF), enquanto % esgotamento sanitário municipal ($r = -0,10$ em AI) e % população urbana ($r = -0,10$ em AF) aparecem com leve sinal negativo — **fenômeno clássico de falácia ecológica**, pois cidades mais urbanizadas têm maior proporção da população de maior renda matriculada na rede privada, enquanto a rede pública municipal atende públicos mais vulneráveis.
+- **Comparação entre pares de perfil semelhante (Perfil Urbano/Rural × Renda per capita — sinal fraco e inconclusivo):**
+  - Nos estratos de menor renda, há um **sinal positivo fraco, porém estatisticamente inconclusivo**, pois **nenhuma das 10 correlações de Spearman por estrato atinge $p < 0{,}05$**:
+    - **Rurais (`<40%` urbanos) com renda ≤ mediana (`n = 50`, esgotamento médio `12,1%`):** AI `+0,29` (`5,53` vs `5,24`; $\rho = +0,27, p = 0,054$; Mann-Whitney $p = 0,091$); AF `+0,11` (`4,63` vs `4,53`; $\rho = +0,07, p = 0,62$; MW $p = 0,79$).
+    - **Intermediários (`40–70%` urbanos) com renda ≤ mediana (`n = 129`):** AI `+0,19` (`5,60` vs `5,41`; $\rho = +0,04, p = 0,68$; MW $p = 0,15$); AF `+0,20` (`4,79` vs `4,58`; $\rho = +0,17, p = 0,061$; MW $p = 0,018$).
+    - **Estratos urbanos (`≥70%`) ou com renda > mediana:** diferenças próximas de zero ou levemente negativas (`-0,03` a `-0,20`, todas com $p > 0,09$).
+  - Portanto, **os dados não permitem concluir associação consistente** entre volume adicional de gasto por aluno isoladamente e desempenho municipal; fatores não observados nesta base (como composição detalhada das despesas e condições pedagógicas locais) precisam ser investigados em estudos futuros.
 
 ![Rede municipal: investimento por aluno e comparação entre pares](imagens/05_rede_municipal_investimento_pares.png)
 

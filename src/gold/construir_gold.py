@@ -27,6 +27,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.common.spark_session import get_spark  # noqa: E402
+from src.silver.transformacoes import calcular_investimento_municipal_spark  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 
 def salvar_gold(df: DataFrame, tabela: str) -> int:
@@ -46,14 +49,6 @@ def construir_dim_municipio(spark: SparkSession, catalog: str, schema_silver: st
     mat = spark.table(f"{catalog}.{schema_silver}.censo_matricula_2025_ba")
     esc = spark.table(f"{catalog}.{schema_silver}.censo_escola_2025_ba")
 
-    # Regra da SPEC: investimento_por_aluno_municipal usa EXCLUSIVAMENTE matrículas da rede municipal (tp_dependencia = '3')
-    mat_mun = mat.groupBy("cod_municipio").agg(
-        F.sum(F.when(F.col("tp_dependencia") == "3", F.col("qt_mat_bas")).otherwise(F.lit(0))).alias(
-            "total_matriculas_rede_municipal"
-        ),
-        F.sum("qt_mat_bas").alias("total_matriculas_rede_publica"),
-    )
-
     esc_ativas = esc.filter(F.col("tp_situacao_funcionamento") == "1").groupBy("cod_municipio").agg(
         F.count("*").alias("qtd_escolas_publicas_ativas"),
         F.sum(F.when(F.col("tp_dependencia") == "3", F.lit(1)).otherwise(F.lit(0))).alias(
@@ -61,21 +56,15 @@ def construir_dim_municipio(spark: SparkSession, catalog: str, schema_silver: st
         ),
     )
 
-    df_dim = (
+    df_mun_base = (
         mun.join(ind, on="cod_municipio", how="left")
         .join(sic, on="cod_municipio", how="left")
-        .join(mat_mun, on="cod_municipio", how="left")
         .join(esc_ativas, on="cod_municipio", how="left")
-        .withColumn(
-            "investimento_por_aluno_municipal",
-            F.when(
-                (F.col("despesa_educacao_liquidada").isNotNull())
-                & (F.col("despesa_educacao_liquidada") > 0)
-                & (F.col("total_matriculas_rede_municipal").isNotNull())
-                & (F.col("total_matriculas_rede_municipal") > 0),
-                F.col("despesa_educacao_liquidada") / F.col("total_matriculas_rede_municipal"),
-            ).otherwise(F.lit(None).cast("double")),
-        )
+    )
+
+    # Usa a função compartilhada e testada em src/silver/transformacoes.py (matrículas EXCLUSIVAMENTE municipais + flag de anomalia SICONFI)
+    df_dim = (
+        calcular_investimento_municipal_spark(df_mun_base, mat)
         .withColumn(
             "perfil_urbano_rural",
             F.when(F.col("pct_pop_urbana_2022") >= 70.0, F.lit("Predominantemente Urbano (>=70%)"))
@@ -381,6 +370,95 @@ def gerar_auditoria_cobertura(spark: SparkSession, catalog: str, schema_gold: st
     return linhas
 
 
+def construir_analise_residuos_2025(spark: SparkSession, catalog: str, schema_gold: str) -> int:
+    """Ajusta regressão linear simples (nota_saeb ~ media_inse + is_urbana + rede) por etapa em 2025
+    usando numpy.linalg.lstsq (sem dependências extras no Serverless) e grava analise_residuos_escolas_2025,
+    garantindo que o Dashboard AI/BI funcione imediatamente após `bundle run`.
+    """
+    fato = spark.table(f"{catalog}.{schema_gold}.fato_desempenho").filter("ano = 2025 AND nota_saeb IS NOT NULL")
+    esc = spark.table(f"{catalog}.{schema_gold}.dim_escola").select(
+        "id_escola", "no_escola", "localizacao", "media_inse", "inse_classificacao"
+    )
+    mun = spark.table(f"{catalog}.{schema_gold}.dim_municipio").select(
+        "cod_municipio",
+        "nome_municipio",
+        F.regexp_replace(F.col("regiao_intermediaria"), "¿", "-").alias("regiao_intermediaria"),
+    )
+
+    df_pd = (
+        fato.join(esc, on="id_escola", how="inner")
+        .join(mun, on="cod_municipio", how="inner")
+        .filter(
+            F.col("media_inse").isNotNull()
+            & F.col("localizacao").isNotNull()
+            & F.col("rede").isNotNull()
+        )
+        .select(
+            "id_escola",
+            "cod_municipio",
+            "nome_municipio",
+            "regiao_intermediaria",
+            "no_escola",
+            "etapa",
+            "rede",
+            "localizacao",
+            "media_inse",
+            "inse_classificacao",
+            "nota_saeb",
+            "ideb",
+        )
+        .toPandas()
+    )
+
+    partes = []
+    for etapa in ["anos_iniciais", "anos_finais", "ensino_medio"]:
+        sub = df_pd[df_pd["etapa"] == etapa].copy()
+        if len(sub) < 10:
+            continue
+        sub["is_urbana"] = (sub["localizacao"] == "Urbana").astype(float)
+        ref_rede = "Estadual" if etapa == "ensino_medio" else "Municipal"
+        redes_extras = [r for r in sorted(sub["rede"].unique()) if r != ref_rede and (sub["rede"] == r).sum() >= 5]
+
+        cols_x = [np.ones(len(sub)), sub["media_inse"].to_numpy(dtype=float), sub["is_urbana"].to_numpy(dtype=float)]
+        for r in redes_extras:
+            cols_x.append((sub["rede"] == r).to_numpy(dtype=float))
+        X = np.column_stack(cols_x)
+        y = sub["nota_saeb"].to_numpy(dtype=float)
+
+        beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+        y_pred = X @ beta
+
+        sub["nota_saeb_esperada"] = y_pred
+        sub["residuo_saeb"] = y - y_pred
+        partes.append(
+            sub[
+                [
+                    "id_escola",
+                    "cod_municipio",
+                    "nome_municipio",
+                    "regiao_intermediaria",
+                    "no_escola",
+                    "etapa",
+                    "rede",
+                    "localizacao",
+                    "media_inse",
+                    "inse_classificacao",
+                    "nota_saeb",
+                    "ideb",
+                    "nota_saeb_esperada",
+                    "residuo_saeb",
+                ]
+            ]
+        )
+
+    df_res = pd.concat(partes, ignore_index=True)
+    sdf = spark.createDataFrame(df_res)
+    tabela = f"{catalog}.{schema_gold}.analise_residuos_escolas_2025"
+    n = salvar_gold(sdf, tabela)
+    print(f"[GOLD] {tabela}: {n} escolas-etapa com resíduos OLS 2025")
+    return n
+
+
 def executar_gold(catalog: str, schema_silver: str, schema_gold: str) -> dict:
     spark = get_spark()
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog}.{schema_gold}")
@@ -390,6 +468,7 @@ def executar_gold(catalog: str, schema_silver: str, schema_gold: str) -> dict:
     n_esc = construir_dim_escola(spark, catalog, schema_silver, schema_gold)
     n_fato = construir_fato_desempenho(spark, catalog, schema_silver, schema_gold)
     n_agg = construir_agg_regiao(spark, catalog, schema_gold)
+    n_res = construir_analise_residuos_2025(spark, catalog, schema_gold)
     cobertura = gerar_auditoria_cobertura(spark, catalog, schema_gold)
 
     resumo = {
@@ -398,6 +477,7 @@ def executar_gold(catalog: str, schema_silver: str, schema_gold: str) -> dict:
         "dim_escola": n_esc,
         "fato_desempenho": n_fato,
         "agg_regiao": n_agg,
+        "analise_residuos_escolas_2025": n_res,
         "cobertura": cobertura,
     }
     print(f"\n[GOLD CONCLUÍDA em {resumo['duracao_s']}s]")

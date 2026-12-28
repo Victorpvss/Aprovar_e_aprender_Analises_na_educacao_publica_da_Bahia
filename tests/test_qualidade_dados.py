@@ -41,6 +41,7 @@ def executar_auditoria_qualidade(
     dim_esc = spark.table(f"{catalog}.{schema_gold}.dim_escola")
     fato = spark.table(f"{catalog}.{schema_gold}.fato_desempenho")
     agg_reg = spark.table(f"{catalog}.{schema_gold}.agg_regiao")
+    residuos = spark.table(f"{catalog}.{schema_gold}.analise_residuos_escolas_2025")
     aud_rec = spark.table(f"{catalog}.{schema_silver}.auditoria_reconciliacao")
     aud_cov = spark.table(f"{catalog}.{schema_gold}.auditoria_cobertura_gold")
 
@@ -128,15 +129,50 @@ def executar_auditoria_qualidade(
         f"urb_rur_fora={urb_rur_fora}, inv_invalido={inv_invalido}, mun_com_investimento={inv_preenchidos}/417",
     )
 
-    # 6. Reconciliação de contagens e log de cobertura dos JOINs
+    # 5c. Auditoria de anomalias extremas no investimento SICONFI (< R$ 3.000 ou > R$ 35.000/aluno)
+    anomalias_sem_flag = dim_mun.filter(
+        F.col("investimento_por_aluno_municipal").isNotNull()
+        & (
+            (F.col("investimento_por_aluno_municipal") < 3000.0)
+            | (F.col("investimento_por_aluno_municipal") > 35000.0)
+        )
+        & (~F.coalesce(F.col("flag_investimento_suspeito"), F.lit(False)))
+    ).count()
+    qtd_suspeitos = dim_mun.filter(F.col("flag_investimento_suspeito") == True).count()
+    registrar(
+        "5c. Anomalias de investimento/aluno sinalizadas (faixa plausível R$ 3k–35k)",
+        anomalias_sem_flag == 0,
+        f"anomalias_sem_flag={anomalias_sem_flag}, municipios_sinalizados={qtd_suspeitos}",
+    )
+
+    # 6. Reconciliação de contagens, cobertura dos JOINs e tabela de resíduos do Dashboard
     n_rec = aud_rec.count()
     n_cov = aud_cov.count()
     n_agg = agg_reg.count()
+    n_res = residuos.count()
+    n_res_uniq = residuos.select("id_escola", "etapa").distinct().count()
+    priv_res = residuos.filter(F.lower(F.col("rede")) == "privada").count()
     registrar(
-        "6. Reconciliação Bronze->Silver e auditoria de cobertura Gold presentes",
+        "6a. Reconciliação Bronze->Silver e auditoria de cobertura Gold presentes",
         n_rec >= 8 and n_cov >= 4 and n_agg > 0,
         f"linhas_reconciliacao={n_rec}, linhas_cobertura={n_cov}, agg_regiao={n_agg}",
     )
+    registrar(
+        "6b. Tabela de resíduos do Dashboard íntegra (analise_residuos_escolas_2025)",
+        n_res > 0 and n_res == n_res_uniq and priv_res == 0,
+        f"total={n_res}, unicos={n_res_uniq}, privadas={priv_res}",
+    )
+
+    print("\n=== MUNICÍPIOS COM FLAG DE INVESTIMENTO SUSPEITO (SICONFI 2024) ===")
+    dim_mun.filter(F.col("flag_investimento_suspeito") == True).select(
+        "cod_municipio",
+        "nome_municipio",
+        "despesa_educacao_liquidada",
+        "despesa_ensino_fundamental",
+        "total_matriculas_rede_municipal",
+        F.round("investimento_por_aluno_municipal", 2).alias("invest_aluno_brl"),
+        "motivo_investimento_suspeito",
+    ).show(truncate=False)
 
     print("\n=== LOG DE RECONCILIAÇÃO BRONZE -> SILVER ===")
     aud_rec.show(truncate=False)

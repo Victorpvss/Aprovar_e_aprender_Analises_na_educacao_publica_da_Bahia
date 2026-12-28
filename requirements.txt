@@ -1,13 +1,16 @@
-# Fase 0 — Ambiente e conexão com Databricks Serverless
-databricks-connect>=17.3,<19
-truststore
-pytest
+# Fase 0 — Ambiente e conexão com Databricks Serverless (Python 3.12)
+databricks-connect==18.3.10
+databricks-sdk==0.180.0
+truststore==0.10.5
+pytest==9.2.0
 
 # Fase 1 — Ingestão (APIs e downloads HTTP)
-requests
+requests==2.34.2
 
 # Fase 5 — Análise estatística e visualizações
-matplotlib
-seaborn
-scipy
-scikit-learn
+matplotlib==3.11.2
+seaborn==0.13.2
+scipy==1.18.1
+scikit-learn==1.10.0
+pandas==2.3.3
+numpy==2.5.5

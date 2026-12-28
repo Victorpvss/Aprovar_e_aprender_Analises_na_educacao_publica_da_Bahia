@@ -90,6 +90,7 @@
         "  AND f.etapa IN ('anos_iniciais', 'anos_finais') ",
         "  AND f.nota_saeb IS NOT NULL ",
         "  AND m.investimento_por_aluno_municipal IS NOT NULL ",
+        "  AND NOT COALESCE(m.flag_investimento_suspeito, FALSE) ",
         "  AND m.investimento_por_aluno_municipal <= 25000 ",
         "GROUP BY ",
         "  m.cod_municipio, m.nome_municipio, m.regiao_intermediaria, m.regiao_imediata, ",
@@ -394,7 +395,7 @@
             "multilineTextboxSpec": {
               "lines": [
                 "## Rede Municipal (SICONFI 2024), Saneamento Escolar e Escolas Acima do Esperado",
-                "Investimento/aluno municipal (SICONFI 2024 / matrículas municipais) cruzado **exclusivamente** com escolas municipais de Anos Iniciais e Finais (competência federativa). Associações não implicam causalidade; nenhuma lista de 'piores escolas' é exibida."
+                "Investimento/aluno municipal (SICONFI 2024 / matrículas municipais) cruzado **exclusivamente** com escolas municipais de Anos Iniciais e Finais (exclui 1 município com declaração SICONFI atípica < R$ 3 mil/aluno: Ipupiara). Associações não implicam causalidade; nenhuma lista de 'piores escolas' é exibida."
               ]
             }
           },

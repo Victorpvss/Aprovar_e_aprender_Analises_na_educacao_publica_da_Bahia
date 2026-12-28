@@ -75,39 +75,39 @@ INEP (truststore SSL) + APIs IBGE & SICONFI            Volume: workspace.edu_ba_
 │   ├── gold/construir_gold.py                     # dim_municipio, dim_escola, fato_desempenho, agg_regiao
 │   └── analise/executar_analise.py                # Estatísticas das 6 perguntas + 6 gráficos PNG
 ├── tests/
-│   ├── test_transformacoes.py                     # Teste 1: 18 testes unitários de código (pytest)
-│   └── test_qualidade_dados.py                    # Teste 2: 8 auditorias sobre Delta Silver/Gold (porta do Job)
+│   ├── test_transformacoes.py                     # Teste 1: 9 testes das funções PySpark reais de Bronze/Silver/Gold (pytest)
+│   └── test_qualidade_dados.py                    # Teste 2: 10 auditorias sobre Delta Silver/Gold (porta do Job)
 ├── docs/
-│   ├── diario.md                                  # Diário de bordo técnico (Fases 0 a 8)
-│   ├── analise_resultados.md                      # Respostas detalhadas às 6 perguntas
+│   ├── diario.md                                  # Diário de bordo técnico (Fases 0 a 8 + revisão técnica)
+│   ├── analise_resultados.md                      # Respostas detalhadas às 6 perguntas (com IC 95% e p-valores)
 │   ├── dicionario.md                              # Dicionário de dados da camada Gold
 │   ├── relatorio.md                               # Relatório de execução, erros e aprendizados
 │   ├── post_linkedin.md                           # Resumo para publicação
 │   └── imagens/                                   # 6 gráficos gerados a partir da camada Gold
+├── LICENSE
 ├── pyproject.toml
-├── requirements.txt
-└── SPEC.md
+└── requirements.txt
 ```
 
 ---
 
 ## Testes automatizados (Código e Dados)
 
-1. **Teste 1 — Validação de Código (`tests/test_transformacoes.py`, via `pytest`):** 18 testes unitários validando conversão de marcadores ausentes (`-`, `--`, `...`, `*`, `ND`, `""`) em `NULL` (nunca `0`), localização dinâmica de cabeçalho e descarte de rodapés no Ideb, padronização de chaves `ID_ESCOLA` (8 dígitos) e IBGE (`6 ↔ 7` dígitos) preservando zeros à esquerda, e cálculo seguro de `investimento_por_aluno_municipal` usando exclusivamente matrículas municipais.
-2. **Teste 2 — Validação de Dados no Databricks (`tests/test_qualidade_dados.py`, tarefa final do Job):** 8 verificações diretamente sobre as tabelas Delta em `workspace.edu_ba_silver` e `workspace.edu_ba_gold`:
+1. **Teste 1 — Validação de Código em PySpark (`tests/test_transformacoes.py`, via `pytest`):** 9 testes executados diretamente sobre as **funções reais de produção** importadas de `src/bronze/carregar_bronze.py` e `src/silver/transformacoes.py` (com mini-DataFrames PySpark), validando localização de cabeçalho técnico, descarte de rodapés, conversão de marcadores ausentes (`-`, `--`, `...`, `*`, `ND`, `""`) em `NULL` (nunca `0`), chaves `ID_ESCOLA` (8 dígitos) e IBGE (`6 ↔ 7` dígitos) preservando zeros à esquerda, convenção SIDRA (`100% + '-' → 0%`), cálculo seguro de `investimento_por_aluno_municipal` apenas com matrículas municipais e sinalização de anomalias SICONFI.
+2. **Teste 2 — Validação de Dados no Databricks (`tests/test_qualidade_dados.py`, tarefa final do Job):** 10 verificações diretamente sobre as tabelas Delta em `workspace.edu_ba_silver` e `workspace.edu_ba_gold`:
    - Completude territorial exata (`417` municípios únicos, `10` regiões intermediárias, `34` imediatas);
-   - Unicidade de chaves (`0` duplicatas em `dim_escola` [17.189] e `fato_desempenho` [70.047]);
+   - Unicidade de chaves (`0` duplicatas em `dim_escola` [17.189], `fato_desempenho` [70.047] e `analise_residuos_escolas_2025` [6.445]);
    - Integridade referencial (`0` órfãos entre `fato_desempenho`, `dim_escola` e `dim_municipio`);
    - Filtro de escopo (`0` registros fora da Bahia e `0` escolas privadas);
-   - Sanidade numérica (`ideb` e `nota_saeb` em `[0, 10]`, `taxa_aprovacao` em `[0, 100]`, `% urbana + % rural = 100%`, `investimento_por_aluno_municipal > 0` em 413/417 municípios);
-   - Reconciliação Bronze → Silver e auditoria de cobertura dos JOINs.
+   - Sanidade numérica (`ideb` e `nota_saeb` em `[0, 10]`, `taxa_aprovacao` em `[0, 100]`, `% urbana + % rural = 100%`, `investimento_por_aluno_municipal > 0` em 413/417 municípios) + auditoria de anomalias SICONFI (`< R\$ 3.000` ou `> R\$ 35.000/aluno` sinalizadas em `flag_investimento_suspeito`, destacando **Ipupiara** com R\$ 1.093/aluno e subfunção `12.361` ausente);
+   - Reconciliação Bronze → Silver, cobertura dos JOINs e integridade da tabela de resíduos consumida pelo Dashboard.
 
 ---
 
 ## Principais achados (Bahia — Rede Pública, 2025)
 
 ### 1. Aprovar em massa não garante aprendizagem proporcional
-A correlação entre taxa de aprovação e nota padronizada do Saeb 2025 é **positiva, porém fraca** nas três etapas: **Anos Iniciais** ($r = 0{,}28$, $n = 3.503$), **Anos Finais** ($r = 0{,}20$, $n = 2.410$) e **Ensino Médio** ($r = 0{,}20$, $n = 1.034$). Em todas as etapas, **mais de 40% das escolas com aprovação ≥ 95%** ficam abaixo da mediana estadual do Saeb (`41,9%` nos Anos Iniciais, `40,4%` nos Anos Finais e `44,0%` no Ensino Médio).
+A correlação entre taxa de aprovação e nota padronizada do Saeb 2025 é **positiva, porém fraca** nas três etapas: **Anos Iniciais** ($r = 0{,}28$, $n = 3.503$), **Anos Finais** ($r = 0{,}20$, $n = 2.410$) e **Ensino Médio** ($r = 0{,}20$, $n = 1.034$). Sob total independência entre aprovação e Saeb, esperaríamos **50%** das escolas abaixo da mediana estadual; entre as escolas com aprovação ≥ 95%, **41,9%** (Anos Iniciais), **40,4%** (Anos Finais) e **44,0%** (Ensino Médio) ficam abaixo dessa mediana — indicando associação ligeiramente melhor que o acaso (`50%`), mas ainda com mais de 4 em cada 10 escolas de altíssima aprovação na metade inferior de desempenho.
 
 ![Aprovação vs Nota no Saeb 2025](docs/imagens/02_aprovacao_vs_saeb_por_etapa.png)
 
@@ -119,20 +119,23 @@ A correlação entre taxa de aprovação e nota padronizada do Saeb 2025 é **po
 
 ![Variação dentro da mesma faixa de INSE](docs/imagens/03_variacao_saeb_dentro_mesmo_inse.png)
 
-### 3. Infraestrutura e saneamento escolar equiparados por INSE
-Controlando por quartis de INSE 2023, parte expressiva das diferenças brutas se reduz — por exemplo, a vantagem urbana nos Anos Iniciais cai pela metade (de `+0,24` bruto para `+0,11` equiparado). Ainda assim, permanecem associadas a notas maiores: **água potável** (`+0,13`), **biblioteca/sala de leitura** (`+0,09`) e **quadra de esportes** (`+0,08`) nos Anos Iniciais ($n = 3.235$); e **laboratório de ciências** (`+0,10`) no Ensino Médio ($n = 878$). Nos Anos Finais ($n = 2.332$), escolas **Estaduais** ficam `-0,40` ponto abaixo das **Municipais** mesmo após equiparação por INSE.
+### 3. Infraestrutura e saneamento escolar equiparados por INSE (com IC 95%)
+Controlando por quartis de INSE 2023, as diferenças associadas à infraestrutura física são **pequenas** e muitos itens têm intervalo de confiança de 95% cruzando zero:
+* **Anos Iniciais ($n = 3.235$):** permanecem estritamente positivas **localização urbana** (`+0,11`, IC 95% `[+0,06; +0,17]`, metade do efeito bruto `+0,24`), **biblioteca/sala de leitura** (`+0,09`, IC `[+0,04; +0,14]`) e **quadra de esportes** (`+0,08`, IC `[+0,03; +0,14]`). **Água potável** aparece com `+0,13`, mas com IC 95% `[-0,02; +0,29]` por se apoiar em apenas `73` escolas sem o item; **laboratório de ciências** aparece negativo (`-0,08`, IC `[-0,23; +0,07]`, presente em só 3,1% das escolas AI).
+* **Anos Finais ($n = 2.332$):** todos os itens físicos têm IC 95% cruzando zero; o contraste estatisticamente robusto é de **rede**, com escolas **Estaduais** `-0,40` ponto abaixo das **Municipais** (`IC 95% [-0,48; -0,32]`) mesmo equiparadas por INSE.
+* **Ensino Médio ($n = 878$):** **laboratório de ciências** é o único item físico com IC 95% estritamente acima de zero (`+0,10`, IC `[+0,05; +0,16]`); demais itens cruzam zero (incluindo esgoto adequado `-0,07`, IC `[-0,23; +0,09]`).
 
 ![Infraestrutura e Saneamento Equiparados por INSE](docs/imagens/04_infraestrutura_saneamento_equiparado_inse.png)
 
 ### 4. Rede municipal: investimento por aluno e comparação entre pares
-Cruzando o orçamento municipal (SICONFI 2024, mediana de **R\$ 12.119/aluno/ano**, $n = 413$ municípios) **exclusivamente** com a rede municipal nos Anos Iniciais e Anos Finais:
-* No agregado estadual, a correlação bruta entre gasto por aluno e nota Saeb é próxima de zero ($\rho = 0{,}04$ em AI; $\rho = 0{,}00$ em AF).
-* Porém, **entre municípios pares mais vulneráveis (rurais `<40%` urbanos e intermediários com renda ≤ mediana)**, maior investimento por aluno está associado a **`+0,18` a `+0,29` ponto** no Saeb — contraste que se dissolve nos municípios mais urbanos ou de maior renda.
+Cruzando o orçamento municipal (SICONFI 2024, mediana de **R\$ 12.119/aluno/ano**, $n = 413$ municípios; 1 município sinalizado com declaração atípica `< R\$ 3.000/aluno`: **Ipupiara**, R\$ 1.093/aluno e subfunção `12.361` ausente) **exclusivamente** com a rede municipal nos Anos Iniciais e Anos Finais:
+* No agregado estadual (excluindo o valor atípico sinalizado), a correlação entre gasto por aluno e nota Saeb municipal é praticamente nula (**AI:** $\rho = 0{,}05$, $p = 0{,}32$; **AF:** $\rho = 0{,}01$, $p = 0{,}90$).
+* Comparando **municípios pares** (mesmo perfil urbano/rural e faixa de renda per capita), observa-se apenas um **sinal positivo fraco e estatisticamente inconclusivo** nos estratos de menor renda — **Rurais (`<40%` urbanos):** `+0,29` em AI ($\rho = 0{,}27, p = 0{,}054$) e `+0,11` em AF ($\rho = 0{,}07, p = 0{,}62$); **Intermediários (`40–70%`):** `+0,19` em AI ($\rho = 0{,}04, p = 0{,}68$) e `+0,20` em AF ($\rho = 0{,}17, p = 0{,}061$). **Nenhuma das 10 correlações de Spearman por estrato atinge $p < 0{,}05$**, não permitindo concluir associação consistente entre volume de gasto isolado e nota municipal.
 
 ![Rede Municipal: Investimento por Aluno e Pares](docs/imagens/05_rede_municipal_investimento_pares.png)
 
 ### 5. Escolas e municípios acima do esperado para o seu contexto
-O modelo linear simples (`nota_saeb ~ media_inse + localizacao + rede`) explica entre **10% e 17%** da variância ($R^2 = 0{,}10$ AI, $0{,}13$ AF, $0{,}17$ EM), reforçando que fatores pedagógicos e de gestão respondem pela maior parte das diferenças. Destacam-se positivamente municípios como **Licínio de Almeida**, **Mortugaba**, **Adustina**, **Ribeira do Pombal**, **Mata de São João**, **Una**, **Rio do Pires** e colégios estaduais de **Tempo Integral** no Ensino Médio.
+O modelo linear simples (`nota_saeb ~ media_inse + localizacao + rede`) explica entre **10% e 17%** da variância ($R^2 = 0{,}10$ AI, $0{,}13$ AF, $0{,}17$ EM), mostrando que fatores não observados nesta base respondem pela maior parte das diferenças entre escolas. Destacam-se positivamente municípios como **Licínio de Almeida**, **Mortugaba**, **Adustina**, **Ribeira do Pombal**, **Mata de São João**, **Una**, **Rio do Pires** e colégios estaduais de **Tempo Integral** no Ensino Médio.
 
 ![Escolas Acima do Esperado](docs/imagens/06_acima_do_esperado_residuos.png)
 
@@ -143,9 +146,9 @@ O modelo linear simples (`nota_saeb ~ media_inse + localizacao + rede`) explica 
 ## Limitações metodológicas
 
 1. **Escolas sem nota divulgada em 2025:** `57,44%` das escolas públicas ativas com matrícula nos Anos Iniciais (sobretudo escolas rurais pequenas/multisseriadas com menos de 10 alunos no 5º ano), `21,55%` nos Anos Finais e `11,40%` no Ensino Médio não possuem Ideb 2025 divulgado.
-2. **Defasagem temporal:** cruzamento de bases de 2022 (IBGE), 2023 (INSE, ausente em `8,21%` das escolas com Ideb 2025), 2024 (SICONFI, ausente em 4 dos 417 municípios: *Caetité*, *Souto Soares*, *Cachoeira* e *Manoel Vitorino*) e 2025 (Ideb/Censo Escolar).
+2. **Defasagem temporal e declarações incompletas:** cruzamento de bases de 2022 (IBGE), 2023 (INSE, ausente em `8,21%` das escolas com Ideb 2025), 2024 (SICONFI, ausente em 4 municípios — *Caetité*, *Souto Soares*, *Cachoeira* e *Manoel Vitorino* — e com 1 declaração atípica sinalizada em *Ipupiara*, R\$ 1.093/aluno) e 2025 (Ideb/Censo Escolar).
 3. **Associação vs. Causalidade e Falácia Ecológica:** os dados são observacionais; nenhuma associação deve ser lida como relação de causa e efeito. Indicadores municipais agregados (renda e saneamento do município) sofrem efeito de composição da rede privada e servem para agrupar municípios pares, não para inferir a condição individual de alunos da rede pública.
-4. **Limitação da regressão linear:** o modelo simples não captura gestão escolar, formação/rotatividade docente, tempo integral ou processos seletivos de entrada (escolas federais/militares).
+4. **Limitação da regressão linear:** o modelo simples não mede gestão escolar, formação/rotatividade docente, tempo integral ou processos seletivos de entrada (escolas federais/militares).
 
 ---
 
@@ -188,20 +191,27 @@ O modelo linear simples (`nota_saeb ~ media_inse + localizacao + rede`) explica 
    .\.venv\Scripts\python.exe -u src\ingestao\upload_volume.py
    ```
 
-5. **Execute os testes unitários locais (Teste 1):**
+5. **Execute o Teste 1 sobre as funções PySpark reais do pipeline:**
    ```powershell
    .\.venv\Scripts\pytest.exe tests\test_transformacoes.py -v
    ```
 
-6. **Implante e execute o pipeline completo no Databricks via Bundle (Bronze → Silver → Gold → Teste 2 + Dashboard):**
+6. **Implante e execute o pipeline completo no Databricks via Bundle (Bronze → Silver → Gold [incluindo `analise_residuos_escolas_2025`] → Teste 2 + Dashboard):**
    ```powershell
    databricks bundle validate
    databricks bundle deploy
    databricks bundle run pipeline_educacao_bahia
    databricks bundle summary
    ```
+   *Ao final do passo 6, todas as tabelas da camada Gold — inclusive `analise_residuos_escolas_2025` — já estão prontas e o Dashboard AI/BI funciona integralmente.*
 
-7. **Gere novamente as estatísticas e os 6 gráficos locais da Fase 5:**
+7. *(Opcional)* **Gere localmente as estatísticas em JSON e os 6 gráficos PNG da análise:**
    ```powershell
    .\.venv\Scripts\python.exe -u src\analise\executar_analise.py
    ```
+
+---
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) para mais detalhes.

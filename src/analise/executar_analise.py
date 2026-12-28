@@ -252,8 +252,8 @@ def analisar_pergunta_2(df_base: pd.DataFrame) -> dict:
 
         ax.set_title(
             f"{ETAPAS_LABEL[etapa]}\n"
-            f"n={len(sub)} | Pearson r={r_p:.2f} | Spearman ρ={r_s:.2f}",
-            fontsize=10.5,
+            f"n={len(sub)} | r={r_p:.2f} | ρ={r_s:.2f} | Aprov≥95%<Med: {res[etapa]['pct_das_aprov_ge_95_com_saeb_abaixo_mediana']:.1f}% (ref. acaso: 50%)",
+            fontsize=9.2,
         )
         ax.set_xlabel("Taxa de Aprovação 2025 (%)")
         ax.set_ylabel("Nota Padronizada Saeb 2025 (0–10)" if etapa == "anos_iniciais" else "")
@@ -355,17 +355,30 @@ def diferenca_equiparada_por_inse(sub: pd.DataFrame, col_bin: str) -> dict:
 
     diff_bruta = float(df_v[df_v[col_bin] == 1]["nota_saeb"].mean() - df_v[df_v[col_bin] == 0]["nota_saeb"].mean())
 
-    # Equiparação em quartis de INSE (média ponderada pelo peso harmônico/total de escolas nos quartis válidos)
+    # Equiparação em quartis de INSE com erro-padrão estratificado e IC 95%
     df_v["q_inse"] = pd.qcut(df_v["media_inse"], q=4, labels=["Q1", "Q2", "Q3", "Q4"], duplicates="drop")
     diffs = []
+    vars_q = []
     pesos = []
     for _, grp in df_v.groupby("q_inse", observed=True):
         g1 = grp[grp[col_bin] == 1]["nota_saeb"]
         g0 = grp[grp[col_bin] == 0]["nota_saeb"]
         if len(g1) >= 5 and len(g0) >= 5:
             diffs.append(float(g1.mean() - g0.mean()))
+            v1 = float(g1.var(ddof=1)) / len(g1)
+            v0 = float(g0.var(ddof=1)) / len(g0)
+            vars_q.append(v1 + v0)
             pesos.append(len(grp))
-    diff_eq = float(np.average(diffs, weights=pesos)) if diffs else None
+
+    if diffs:
+        w = np.array(pesos, dtype=float)
+        w = w / w.sum()
+        diff_eq = float(np.sum(w * np.array(diffs)))
+        se_eq = float(np.sqrt(np.sum((w ** 2) * np.array(vars_q))))
+        ic95_inf = diff_eq - 1.96 * se_eq
+        ic95_sup = diff_eq + 1.96 * se_eq
+    else:
+        diff_eq = se_eq = ic95_inf = ic95_sup = None
 
     return {
         "suficiente": True,
@@ -376,6 +389,9 @@ def diferenca_equiparada_por_inse(sub: pd.DataFrame, col_bin: str) -> dict:
         "media_sem": round(float(df_v[df_v[col_bin] == 0]["nota_saeb"].mean()), 3),
         "diff_bruta": round(diff_bruta, 3),
         "diff_equiparada_inse": round(diff_eq, 3) if diff_eq is not None else None,
+        "se_equiparado": round(se_eq, 3) if se_eq is not None else None,
+        "ic95_inf": round(ic95_inf, 3) if ic95_inf is not None else None,
+        "ic95_sup": round(ic95_sup, 3) if ic95_sup is not None else None,
     }
 
 
@@ -410,6 +426,7 @@ def analisar_pergunta_4(df_base: pd.DataFrame) -> dict:
                     "suficiente": bool(d.get("suficiente") and d.get("diff_equiparada_inse") is not None),
                     "diff_bruta": d.get("diff_bruta", 0.0) if d.get("suficiente") else 0.0,
                     "diff_eq": d.get("diff_equiparada_inse", 0.0) if d.get("suficiente") else 0.0,
+                    "err95": 1.96 * d.get("se_equiparado", 0.0) if d.get("suficiente") and d.get("se_equiparado") is not None else 0.0,
                     "n_sem": d.get("n_sem", 0),
                 }
             )
@@ -431,24 +448,37 @@ def analisar_pergunta_4(df_base: pd.DataFrame) -> dict:
 
         df_p = pd.DataFrame(linhas_plot)
         y_pos = np.arange(len(df_p))
-        ax.barh(y_pos - 0.18, df_p["diff_bruta"], height=0.35, color="#BDBDBD", label="Diferença bruta")
-        ax.barh(y_pos + 0.18, df_p["diff_eq"], height=0.35, color=CORES_ETAPA[etapa], label="Equiparada por INSE")
+        ax.barh(y_pos - 0.18, df_p["diff_bruta"], height=0.34, color="#BDBDBD", label="Diferença bruta")
+        ax.barh(
+            y_pos + 0.18,
+            df_p["diff_eq"],
+            xerr=df_p["err95"],
+            height=0.34,
+            color=CORES_ETAPA[etapa],
+            error_kw={"ecolor": "#222222", "elinewidth": 1.0, "capsize": 2.5},
+            label="Equiparada por INSE (±IC 95%)",
+        )
         ax.axvline(0, color="#222222", linewidth=1.0)
         for idx, row in df_p.iterrows():
             if not row["suficiente"]:
                 ax.text(0.02, idx, f"100% com item (n_sem={int(row['n_sem'])})", va="center", ha="left", fontsize=7.8, color="#666666", style="italic")
                 continue
             val = row["diff_eq"]
-            offset = 0.02 if val >= 0 else -0.02
-            ha = "left" if val >= 0 else "right"
-            ax.text(val + offset, idx + 0.18, f"{val:+.2f}", va="center", ha=ha, fontsize=8.2, fontweight="bold")
+            err = row["err95"]
+            if err > 0.35:
+                # Quando n_sem é muito pequeno (ex: 19 no EM), IC 95% é amplo: exibe rótulo junto à barra para não estourar a borda
+                ax.text(0.03, idx + 0.24, f"{val:+.2f} (IC amplo, n_sem={int(row['n_sem'])})", va="center", ha="left", fontsize=7.4, fontweight="bold", color="#444444")
+            elif val >= 0:
+                ax.text(min(val + err + 0.015, 0.48), idx + 0.18, f"{val:+.2f}", va="center", ha="left", fontsize=8.0, fontweight="bold")
+            else:
+                ax.text(max(val - err - 0.015, -0.39), idx + 0.18, f"{val:+.2f}", va="center", ha="right", fontsize=8.0, fontweight="bold")
 
         ax.set_yticks(y_pos)
         ax.set_yticklabels(df_p["rotulo"], fontsize=9)
         ax.set_xlabel("Diferença na Nota Saeb 2025 (Com − Sem)")
-        ax.set_title(f"{ETAPAS_LABEL[etapa]}\n(n={len(sub)} escolas com INSE)", fontsize=10.5)
-        ax.set_xlim(-0.35, 0.55)
-        ax.legend(loc="lower right", fontsize=8)
+        ax.set_title(f"{ETAPAS_LABEL[etapa]}\n(n={len(sub)} escolas com INSE)", fontsize=10.5, pad=24)
+        ax.set_xlim(-0.42, 0.56)
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.5, frameon=False)
         ax.grid(axis="y", visible=False)
 
     fig.suptitle(
@@ -476,7 +506,22 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
     # Regra de competência federativa: SOMENTE escolas da rede Municipal em Anos Iniciais e Anos Finais!
     df_m_base = df_base[(df_base["rede"] == "Municipal") & (df_base["etapa"].isin(["anos_iniciais", "anos_finais"])) & df_base["nota_saeb"].notna()]
 
-    res = {"por_etapa_municipal": {}, "pares_municipais": {}}
+    res = {
+        "municipios_investimento_suspeito": df_mun[df_mun["flag_investimento_suspeito"] == True][
+            [
+                "cod_municipio",
+                "nome_municipio",
+                "despesa_educacao_liquidada",
+                "total_matriculas_rede_municipal",
+                "investimento_por_aluno_municipal",
+                "motivo_investimento_suspeito",
+            ]
+        ]
+        .round(2)
+        .to_dict(orient="records"),
+        "por_etapa_municipal": {},
+        "pares_municipais": {},
+    }
 
     fig, axes = plt.subplots(2, 2, figsize=(15.5, 10.5))
 
@@ -511,9 +556,23 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
                 "spearman_p": round(float(p_s), 5),
             }
 
-        # Comparação entre pares de perfil municipal semelhante (Perfil Urbano/Rural × Metade de Renda dentro do perfil)
-        # Evita falácia ecológica ao comparar investimento dentro de grupos homogêneos de municípios
-        mun_pares = mun_etapa.dropna(subset=["investimento_por_aluno_municipal", "renda_per_capita_2022", "perfil_urbano_rural"]).copy()
+        # Sensibilidade: correlação de investimento excluindo municípios com flag_investimento_suspeito (ex: Ipupiara)
+        v_sem_susp = mun_etapa[mun_etapa["flag_investimento_suspeito"] != True][
+            ["investimento_por_aluno_municipal", "media_saeb_mun"]
+        ].dropna()
+        r_p_ss, _ = stats.pearsonr(v_sem_susp["investimento_por_aluno_municipal"], v_sem_susp["media_saeb_mun"])
+        r_s_ss, p_s_ss = stats.spearmanr(v_sem_susp["investimento_por_aluno_municipal"], v_sem_susp["media_saeb_mun"])
+        corrs["investimento_sem_suspeitos"] = {
+            "n_municipios": int(len(v_sem_susp)),
+            "pearson_r": round(float(r_p_ss), 4),
+            "spearman_rho": round(float(r_s_ss), 4),
+            "spearman_p": round(float(p_s_ss), 5),
+        }
+
+        # Comparação entre pares de perfil municipal semelhante (exclui flag_investimento_suspeito para evitar distorção de declaração parcial)
+        mun_pares = mun_etapa[
+            (mun_etapa["flag_investimento_suspeito"] != True)
+        ].dropna(subset=["investimento_por_aluno_municipal", "renda_per_capita_2022", "perfil_urbano_rural"]).copy()
         mapa_perfil = {
             "Predominantemente Rural (<40% urbano)": "Rural (<40%)",
             "Intermediário (40% a 70% urbano)": "Interm. (40–70%)",
@@ -541,7 +600,8 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
             med_inv = float(grp["investimento_por_aluno_municipal"].median())
             baixo = grp[grp["investimento_por_aluno_municipal"] <= med_inv]
             alto = grp[grp["investimento_por_aluno_municipal"] > med_inv]
-            r_s_e, _ = stats.spearmanr(grp["investimento_por_aluno_municipal"], grp["media_saeb_mun"])
+            r_s_e, p_s_e = stats.spearmanr(grp["investimento_por_aluno_municipal"], grp["media_saeb_mun"])
+            _, p_mw = stats.mannwhitneyu(alto["media_saeb_mun"], baixo["media_saeb_mun"])
             tabela_pares.append(
                 {
                     "estrato_par": estrato,
@@ -553,6 +613,8 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
                         float(alto["media_saeb_mun"].mean() - baixo["media_saeb_mun"].mean()), 3
                     ),
                     "spearman_inv_saeb_no_estrato": round(float(r_s_e), 3),
+                    "spearman_p_no_estrato": round(float(p_s_e), 4),
+                    "mannwhitney_p_no_estrato": round(float(p_mw), 4),
                     "media_esgotamento_pct": round(float(grp["esgotamento_adequado_pct_2022"].mean()), 1),
                     "media_renda_brl": round(float(grp["renda_per_capita_2022"].mean()), 1),
                 }
@@ -566,9 +628,11 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
         }
         res["pares_municipais"][etapa] = tabela_pares
 
-        # Coluna esquerda: dispersão Investimento/Aluno Municipal vs Saeb Municipal (colorido por perfil urbano/rural)
+        # Coluna esquerda: dispersão Investimento/Aluno Municipal vs Saeb Municipal (exclui flag_investimento_suspeito e P99 apenas na visualização)
         ax_l = axes[row_idx, 0]
-        df_plot = mun_etapa.dropna(subset=["investimento_por_aluno_municipal", "media_saeb_mun"]).copy()
+        df_plot = mun_etapa[mun_etapa["flag_investimento_suspeito"] != True].dropna(
+            subset=["investimento_por_aluno_municipal", "media_saeb_mun"]
+        ).copy()
         p99 = float(np.percentile(df_plot["investimento_por_aluno_municipal"], 99))
         df_plot_vis = df_plot[df_plot["investimento_por_aluno_municipal"] <= p99]
         sns.scatterplot(
@@ -582,8 +646,8 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
         )
         ax_l.set_title(
             f"Rede Municipal — {ETAPAS_LABEL[etapa]}\n"
-            f"Investimento/Aluno (2024) × Saeb 2025 (n={len(df_plot)} mun. | Spearman ρ={corrs['investimento_por_aluno_municipal']['spearman_rho']:.2f})",
-            fontsize=10,
+            f"Invest./Aluno (2024) × Saeb 2025 (n={len(df_plot)} mun. sem atípicos | ρ={corrs['investimento_sem_suspeitos']['spearman_rho']:.2f}, p={corrs['investimento_sem_suspeitos']['spearman_p']:.2f})",
+            fontsize=9.6,
         )
         ax_l.set_xlabel("Investimento Municipal em Educação por Aluno (R$/ano — SICONFI 2024)")
         ax_l.set_ylabel("Nota Média Saeb 2025 (Rede Municipal)")
@@ -607,8 +671,8 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
         ax_r.set_ylim(0, max(df_tp["saeb_medio_inv_acima_mediana"].max(), df_tp["saeb_medio_inv_abaixo_mediana"].max()) + 1.1)
         ax_r.set_ylabel("Nota Média Saeb 2025 (Rede Municipal)")
         ax_r.set_title(
-            f"Comparação Entre Pares — {ETAPAS_LABEL[etapa]}\n(Mesmo perfil urbano/rural e faixa de renda per capita)",
-            fontsize=10,
+            f"Comparação Entre Pares — {ETAPAS_LABEL[etapa]}\n(Sinal fraco/inconclusivo: nenhuma correlação Spearman com p<0,05)",
+            fontsize=9.6,
         )
         ax_r.legend(fontsize=8, loc="upper right")
 
@@ -621,10 +685,10 @@ def analisar_pergunta_5(df_base: pd.DataFrame, df_mun: pd.DataFrame) -> dict:
     fig.text(
         0.5,
         0.008,
-        "Competência federativa: apenas escolas da rede Municipal (Anos Iniciais e Finais; Ensino Médio estadual excluído). "
-        "Associações ecológicas não implicam causalidade. " + RODAPE_FONTES,
+        "Competência federativa: apenas rede Municipal (AI e AF). 1 município com declaração SICONFI atípica (<R$ 3 mil/aluno: Ipupiara) sinalizado e excluído do gráfico. "
+        + RODAPE_FONTES,
         ha="center",
-        fontsize=8.2,
+        fontsize=8.0,
         color="#555555",
     )
     plt.tight_layout(rect=[0, 0.035, 1, 0.955])
@@ -851,9 +915,8 @@ def main() -> None:
     p5 = analisar_pergunta_5(df_base, df_mun)
 
     print("[ANALISE] Executando Pergunta 6 (regressão linear e acima do esperado)...")
-    p6, df_residuos = analisar_pergunta_6(df_base)
-
-    salvar_residuos_na_gold(df_residuos)
+    p6, _ = analisar_pergunta_6(df_base)
+    # Nota: a tabela workspace.edu_ba_gold.analise_residuos_escolas_2025 já é materializada pelo Job na camada Gold (src/gold/construir_gold.py).
 
     resultados = {
         "defasagem_temporal_fontes": {

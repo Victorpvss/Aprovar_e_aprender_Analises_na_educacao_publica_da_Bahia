@@ -2,3 +2,6 @@
 databricks-connect>=17.3,<19
 truststore
 pytest
+
+# Fase 1 — Ingestão (APIs e downloads HTTP)
+requests

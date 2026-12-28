@@ -33,7 +33,7 @@ Este relatório resume, com base no diário de bordo técnico (`docs/diario.md`)
 - Implementei e executei o Teste 2 (`tests/test_qualidade_dados.py`) sobre as tabelas Delta reais, obtendo **10/10 regras verdes**.
 
 ### Fase 5 — Análise
-- Desenvolvi `src/analise/executar_analise.py` respondendo às 6 perguntas por etapa, gerando 6 gráficos em `docs/imagens/`, salvando `docs/analise_resultados.md`, `docs/resultados_analise.json` e a tabela `workspace.edu_ba_gold.analise_residuos_escolas_2025`.
+- Desenvolvi `src/analise/executar_analise.py` respondendo às 6 perguntas por etapa, lendo os resíduos OLS diretamente de `workspace.edu_ba_gold.analise_residuos_escolas_2025` (materializada na camada Gold), gerando 6 gráficos em `docs/imagens/` e salvando `docs/analise_resultados.md` e `docs/resultados_analise.json`.
 
 ### Fases 6 e 7 — Orquestração e Dashboard
 - Orquestrei o pipeline completo no Databricks Declarative Automation Bundle (`resources/educacao_bahia_job.yml`) com compute Serverless v4: `bronze -> silver -> gold -> test_qualidade` (`TERMINATED SUCCESS` em 5m25s, com `test_qualidade` verde).

@@ -765,6 +765,8 @@ def analisar_pergunta_6(df_residuos_gold: pd.DataFrame, df_esc: pd.DataFrame) ->
             "fonte_modelo": "workspace.edu_ba_gold.analise_residuos_escolas_2025",
             "n_escolas_modelo": int(len(sub)),
             "r2": round(r2, 4),
+            "intercepto_ols": round(float(sub["intercepto_ols"].iloc[0]), 4) if "intercepto_ols" in sub.columns else None,
+            "coef_media_inse": round(float(sub["coef_media_inse_ols"].iloc[0]), 4) if "coef_media_inse_ols" in sub.columns else None,
             "residuo_desvio_padrao": round(float(sub["residuo_saeb"].std(ddof=1)), 3),
             "residuo_p90_limiar_destaque": round(p90_res, 3),
             "qtd_escolas_acima_p90": int((sub["residuo_saeb"] >= p90_res).sum()),

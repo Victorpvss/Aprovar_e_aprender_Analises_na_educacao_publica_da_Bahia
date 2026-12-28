@@ -82,4 +82,4 @@ Todas as tabelas da camada Gold estão filtradas exclusivamente para a **Bahia (
 
 ## 5. `workspace.edu_ba_gold.analise_residuos_escolas_2025`
 - **Granularidade:** 1 linha por `(id_escola, etapa)` com Nota Saeb 2025 e INSE 2023 preenchidos (**6.445 linhas**).
-- **Métricas do modelo linear (`nota_saeb ~ media_inse + is_urbana + rede`):** `nota_saeb_esperada` e `residuo_saeb = nota_saeb - nota_saeb_esperada`.
+- **Métricas do modelo linear (`nota_saeb ~ media_inse + is_urbana + rede`):** `intercepto_ols`, `coef_media_inse_ols`, `nota_saeb_esperada` e `residuo_saeb = nota_saeb - nota_saeb_esperada`.

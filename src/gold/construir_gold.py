@@ -428,6 +428,8 @@ def construir_analise_residuos_2025(spark: SparkSession, catalog: str, schema_go
         beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
         y_pred = X @ beta
 
+        sub["intercepto_ols"] = float(beta[0])
+        sub["coef_media_inse_ols"] = float(beta[1])
         sub["nota_saeb_esperada"] = y_pred
         sub["residuo_saeb"] = y - y_pred
         partes.append(
@@ -445,6 +447,8 @@ def construir_analise_residuos_2025(spark: SparkSession, catalog: str, schema_go
                     "inse_classificacao",
                     "nota_saeb",
                     "ideb",
+                    "intercepto_ols",
+                    "coef_media_inse_ols",
                     "nota_saeb_esperada",
                     "residuo_saeb",
                 ]

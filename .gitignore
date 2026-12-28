@@ -1,0 +1,23 @@
+# Dados locais (nunca versionar)
+data/
+
+# Ambiente virtual Python
+.venv/
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+
+# Databricks Bundle / cache local
+.databricks/
+
+# Python cache e testes
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VS Code (preferências locais)
+.vscode/

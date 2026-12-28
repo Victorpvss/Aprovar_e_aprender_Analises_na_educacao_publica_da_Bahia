@@ -1,0 +1,4 @@
+# Fase 0 — Ambiente e conexão com Databricks Serverless
+databricks-connect>=17.3,<19
+truststore
+pytest

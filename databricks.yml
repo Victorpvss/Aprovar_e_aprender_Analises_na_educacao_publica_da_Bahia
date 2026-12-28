@@ -1,0 +1,27 @@
+bundle:
+  name: educacao_bahia
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catálogo Unity Catalog usado pelo projeto
+    default: workspace
+  schema_bronze:
+    description: Schema da camada Bronze
+    default: edu_ba_bronze
+  schema_silver:
+    description: Schema da camada Silver
+    default: edu_ba_silver
+  schema_gold:
+    description: Schema da camada Gold
+    default: edu_ba_gold
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-8c5d896a-07ee.cloud.databricks.com
+      profile: lakehouse
